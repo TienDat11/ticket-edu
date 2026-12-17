@@ -19,13 +19,13 @@ Mọi tài khoản dưới đây là dữ liệu hư cấu do `seed.ts` tạo, c
 | Email | Tên hiển thị | Vai trò | Khoa | Ghi chú nghiệp vụ |
 |---|---|---|---|---|
 | `sv.an@uni.test` | Lê Văn An | Sinh viên | CNTT | Nhóm trưởng nhóm G1 lớp `INT3110` (`2026-1`) |
-| `sv.binh@uni.test` | Trần Thị Bình | Sinh viên | CNTT | Thành viên nhóm G1 lớp `INT3110` |
-| `sv.chi@uni.test` | Nguyễn Minh Chi | Sinh viên | CNTT | Thành viên nhóm G1 lớp `INT3110` |
-| `sv.dung@uni.test` | Phạm Quốc Dũng | Sinh viên | CNTT | Cùng khoa CNTT nhưng không thuộc nhóm G1 |
-| `sv.em@uni.test` | Hoàng Thu Em | Sinh viên | Kinh tế | Sinh viên khoa Kinh tế |
-| `gv.lan@uni.test` | TS. Nguyễn Thị Lan | Giảng viên | CNTT | Giảng viên phụ trách lớp `INT3110` (`2026-1`) |
-| `gv.hung@uni.test` | ThS. Võ Văn Hùng | Giảng viên | Kinh tế | Giảng viên khoa Kinh tế |
-| `truongkhoa.cntt@uni.test` | PGS. Trần Quốc Bảo | Trưởng khoa | CNTT | Xem được mọi lớp/nhật ký thuộc khoa CNTT |
+| `sv.binh@uni.test` | Đỗ Thị Bình | Sinh viên | CNTT | Thành viên nhóm G1 lớp `INT3110` |
+| `sv.chi@uni.test` | Vũ Minh Chi | Sinh viên | CNTT | Thành viên nhóm G1 lớp `INT3110` |
+| `sv.dung@uni.test` | Hoàng Tiến Dũng | Sinh viên | CNTT | Cùng khoa CNTT nhưng không thuộc nhóm G1 |
+| `sv.em@uni.test` | Bùi Khánh Em | Sinh viên | Kinh tế | Sinh viên khoa Kinh tế |
+| `gv.lan@uni.test` | Nguyễn Thị Lan | Giảng viên | CNTT | Giảng viên phụ trách lớp `INT3110` (`2026-1`) |
+| `gv.hung@uni.test` | Phạm Văn Hùng | Giảng viên | Kinh tế | Giảng viên khoa Kinh tế |
+| `truongkhoa.cntt@uni.test` | Trần Thị Trưởng khoa | Trưởng khoa | CNTT | Xem được mọi lớp/nhật ký thuộc khoa CNTT |
 | `admin@uni.test` | Quản trị hệ thống | Quản trị | Toàn trường | Xem nhật ký thao tác toàn trường |
 
 ## 3. Checklist kiểm thử tay theo từng ticket
@@ -47,3 +47,11 @@ Mọi tài khoản dưới đây là dữ liệu hư cấu do `seed.ts` tạo, c
 - [ ] Nhập đủ từ 200 ký tự trở lên và bấm **Nộp bài**: hiện thông báo xanh **Đã nộp lúc …**, trạng thái chuyển sang **Đã nộp, chờ chấm** và nút đổi thành **Nộp lại**.
 - [ ] Mở cùng bài ở hai tab, nộp lại ở tab 1 rồi bấm **Nộp lại** ở tab 2 (bản cũ): hiện cảnh báo **Bài đã được sửa ở nơi khác. Tải lại để xem bản mới nhất.** kèm nút **Tải lại**.
 - [ ] Đăng nhập bằng `sv.binh@uni.test` (thành viên không phải nhóm trưởng) và mở bài nhóm `BTL`: không có form nộp bài, hiển thị thông báo **Nhóm trưởng nộp bài cho cả nhóm** và nút **Mở trang nhóm**.
+
+### T15 — Trang nhóm: chia việc, minh chứng, xác nhận chéo, đóng góp
+- [ ] Đăng nhập bằng `sv.an@uni.test` (nhóm trưởng) và mở trang nhóm `/nhom/<id>`: thấy 4 cột việc (**Chưa làm**, **Đang làm**, **Chờ nhóm xem**, **Xong**), form **Thêm việc** và form **Thêm minh chứng**.
+- [ ] Thêm việc mới bằng form **Thêm việc**: thẻ việc xuất hiện ngay trong cột **Chưa làm**; ô chọn **Chuyển sang** chỉ liệt kê trạng thái hợp lệ kế tiếp.
+- [ ] Đăng nhập bằng `sv.binh@uni.test` (thành viên): bảng **Đóng góp** chỉ hiển thị dòng của chính **Đỗ Thị Bình**, không lộ số liệu đóng góp của bạn cùng nhóm; đăng nhập bằng `gv.lan@uni.test` thì thấy đủ mọi thành viên trong bảng **Đóng góp**.
+- [ ] Nhập lại một minh chứng trùng nội dung (kể cả khác hoa/thường hoặc khoảng trắng thừa): hiện cảnh báo **Minh chứng này đã có, do {tên} ghi lúc {giờ}**.
+- [ ] Trên minh chứng của bạn cùng nhóm: bấm **Xác nhận** hoặc **Phản đối** (có hộp thoại xác nhận và ô **Lý do phản đối**).
+- [ ] Sau khi nhóm trưởng nộp bài nhóm: quay lại `/nhom/<id>` thấy hộp thông báo **Nhóm đã nộp bài nên không sửa được nữa** và toàn bộ biểu mẫu thêm/sửa đều ẩn.
