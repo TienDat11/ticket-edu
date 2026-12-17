@@ -39,3 +39,11 @@ Mọi tài khoản dưới đây là dữ liệu hư cấu do `seed.ts` tạo, c
 - [ ] Thu nhỏ cửa sổ xuống dưới `640px` (hoặc chế độ Pixel 7 trong DevTools): cột điều hướng chuyển thành hàng ngang trên đầu, không có thanh cuộn ngang toàn trang.
 - [ ] Mở đường dẫn không tồn tại `/trang-la`: hiện trang 404 tiếng Việt **Không tìm thấy trang này.** kèm nút **Về trang chính**.
 - [ ] Bấm **Đăng xuất**: cookie phiên `httpOnly` bị xoá, quay về `/dang-nhap`.
+
+### T14 — Trang sinh viên: Bài của tôi, xem đề và nộp bài
+- [ ] Đăng nhập bằng `sv.an@uni.test`: trang chủ `/` hiển thị bảng **Bài của tôi** gồm cột **Bài**, **Học phần**, **Hạn nộp** (câu bằng lời như *Còn 7 ngày* kèm ngày giờ `dd/MM/yyyy HH:mm`), **Trạng thái** và nút **Làm bài** (`primary` ở bài đầu tiên).
+- [ ] Bấm **Làm bài** vào bài cá nhân `BT1`: thấy hạn nộp, bảng **Tiêu chí chấm (Rubric)** (tiêu chí, mô tả, điểm tối đa, phạm vi **Cá nhân**/**Nhóm**), ô **Bài làm** và dòng đếm **Đã viết n/200 ký tự tối thiểu**.
+- [ ] Nhập dưới 200 ký tự rồi bấm **Nộp bài**: hiện lỗi ngay dưới ô **Bài làm**, nội dung vừa gõ được giữ nguyên.
+- [ ] Nhập đủ từ 200 ký tự trở lên và bấm **Nộp bài**: hiện thông báo xanh **Đã nộp lúc …**, trạng thái chuyển sang **Đã nộp, chờ chấm** và nút đổi thành **Nộp lại**.
+- [ ] Mở cùng bài ở hai tab, nộp lại ở tab 1 rồi bấm **Nộp lại** ở tab 2 (bản cũ): hiện cảnh báo **Bài đã được sửa ở nơi khác. Tải lại để xem bản mới nhất.** kèm nút **Tải lại**.
+- [ ] Đăng nhập bằng `sv.binh@uni.test` (thành viên không phải nhóm trưởng) và mở bài nhóm `BTL`: không có form nộp bài, hiển thị thông báo **Nhóm trưởng nộp bài cho cả nhóm** và nút **Mở trang nhóm**.
