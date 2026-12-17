@@ -11,11 +11,18 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   return (
-    <section>
-      <h1>Có lỗi khi tải trang.</h1>
-      <Button variant="primary" onClick={reset}>
-        Thử lại
-      </Button>
-    </section>
+    <>
+      <header className="topbar">
+        <span className="brand">TicketFlow Edu</span>
+      </header>
+      <main className="authMain">
+        <section className="card">
+          <h1>Có lỗi khi tải trang.</h1>
+          <Button variant="primary" onClick={reset}>
+            Thử lại
+          </Button>
+        </section>
+      </main>
+    </>
   );
 }

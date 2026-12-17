@@ -22,8 +22,12 @@ export function formatDateTime(iso: string): string {
   return `${part.day}/${part.month}/${part.year} ${part.hour}:${part.minute}`;
 }
 
-export function formatNumber(n: number): string {
-  return new Intl.NumberFormat(LOCALE).format(n);
+export function formatNumber(n: number, fractionDigits?: number): string {
+  const options =
+    fractionDigits === undefined
+      ? undefined
+      : { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits };
+  return new Intl.NumberFormat(LOCALE, options).format(n);
 }
 
 /** "7,5/10". Điểm làm tròn 2 chữ số, dấu phẩy thập phân kiểu Việt. */

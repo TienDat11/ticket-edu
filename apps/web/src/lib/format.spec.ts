@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dueLabel, formatDateTime, formatPoints } from '@/lib/format';
+import { dueLabel, formatDateTime, formatNumber, formatPoints } from '@/lib/format';
 
 const now = new Date('2026-12-14T03:00:00Z'); // 10:00 giờ Việt Nam
 
@@ -11,6 +11,7 @@ describe('format', () => {
   it('shows points with a Vietnamese decimal comma', () => {
     expect(formatPoints(7.5, 10)).toBe('7,5/10');
     expect(formatPoints(8, 10)).toBe('8/10');
+    expect(formatNumber(0.4, 2)).toBe('0,40');
   });
 
   it('says how long is left or how late it is', () => {
