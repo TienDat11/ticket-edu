@@ -1,0 +1,81 @@
+{
+  "dataset_sha256": "ff3aa88bee74f83da6814dc672f9fd732f40e8cc765fbfc17c94d0dd1b6a9394",
+  "embedder": "hash-384",
+  "n_questions": 32,
+  "n_probes": 8,
+  "leak_count": 0,
+  "modes": {
+    "bm25": {
+      "n": 32,
+      "recall_at_5": 0.9688,
+      "mrr_at_10": 0.974,
+      "latency_ms_p50": 2.2188,
+      "latency_ms_p95": 3.2354,
+      "by_qtype": {
+        "factoid": {
+          "n": 16,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0
+        },
+        "no_accent": {
+          "n": 8,
+          "recall_at_5": 0.875,
+          "mrr_at_10": 0.8958
+        },
+        "paraphrase": {
+          "n": 8,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 1.0
+        }
+      }
+    },
+    "vector": {
+      "n": 32,
+      "recall_at_5": 0.8125,
+      "mrr_at_10": 0.7053,
+      "latency_ms_p50": 0.2102,
+      "latency_ms_p95": 0.2744,
+      "by_qtype": {
+        "factoid": {
+          "n": 16,
+          "recall_at_5": 0.8125,
+          "mrr_at_10": 0.7179
+        },
+        "no_accent": {
+          "n": 8,
+          "recall_at_5": 0.875,
+          "mrr_at_10": 0.8021
+        },
+        "paraphrase": {
+          "n": 8,
+          "recall_at_5": 0.75,
+          "mrr_at_10": 0.5833
+        }
+      }
+    },
+    "hybrid": {
+      "n": 32,
+      "recall_at_5": 1.0,
+      "mrr_at_10": 0.8203,
+      "latency_ms_p50": 3.0629,
+      "latency_ms_p95": 4.89,
+      "by_qtype": {
+        "factoid": {
+          "n": 16,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.7917
+        },
+        "no_accent": {
+          "n": 8,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.875
+        },
+        "paraphrase": {
+          "n": 8,
+          "recall_at_5": 1.0,
+          "mrr_at_10": 0.8229
+        }
+      }
+    }
+  }
+}

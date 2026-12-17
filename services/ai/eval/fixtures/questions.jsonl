@@ -1,0 +1,32 @@
+{"qid": "q01", "qtype": "factoid", "archive_id": 101, "question": "Hạn trả sách mặc định trong hệ thống thư viện là bao nhiêu ngày?", "gold_snippet": "Hạn trả mặc định là 14 ngày"}
+{"qid": "q02", "qtype": "factoid", "archive_id": 102, "question": "Mỗi phòng ký túc xá có bao nhiêu giường?", "gold_snippet": "Mỗi phòng có 8 giường"}
+{"qid": "q03", "qtype": "factoid", "archive_id": 103, "question": "Lược đồ cửa hàng điện thoại được chuẩn hoá đến dạng chuẩn nào?", "gold_snippet": "được chuẩn hoá đến dạng chuẩn 3NF"}
+{"qid": "q04", "qtype": "factoid", "archive_id": 104, "question": "Một khung giờ khám nha khoa kéo dài bao lâu?", "gold_snippet": "Mỗi khung giờ khám kéo dài 30 phút"}
+{"qid": "q05", "qtype": "factoid", "archive_id": 105, "question": "Người đặt sân bóng phải đặt cọc bao nhiêu phần trăm?", "gold_snippet": "thanh toán đặt cọc 30% qua cổng VNPAY"}
+{"qid": "q06", "qtype": "factoid", "archive_id": 106, "question": "Ứng dụng học từ vựng dùng thuật toán nào để xếp lịch ôn?", "gold_snippet": "thuật toán lặp lại ngắt quãng SM-2"}
+{"qid": "q07", "qtype": "factoid", "archive_id": 107, "question": "Ảnh biển số xe được lưu bao lâu trước khi xoá?", "gold_snippet": "lưu ảnh chụp biển số trong 30 ngày rồi xoá tự động"}
+{"qid": "q08", "qtype": "factoid", "archive_id": 108, "question": "Nhóm chatbot tuyển sinh viết bao nhiêu câu hỏi kiểm thử?", "gold_snippet": "tự viết 60 câu hỏi kiểm thử"}
+{"qid": "q09", "qtype": "factoid", "archive_id": 201, "question": "Ngân sách quảng cáo thử nghiệm của tiệm sách cũ là bao nhiêu?", "gold_snippet": "Ngân sách quảng cáo thử nghiệm là 5 triệu đồng"}
+{"qid": "q10", "qtype": "factoid", "archive_id": 202, "question": "Quán cà phê cần bán bao nhiêu ly mỗi ngày để hoà vốn?", "gold_snippet": "khoảng 180 ly mỗi ngày với giá bình quân 25.000 đồng"}
+{"qid": "q11", "qtype": "factoid", "archive_id": 203, "question": "Xưởng may so sánh phân bổ theo giờ máy với phương pháp nào?", "gold_snippet": "phương pháp chi phí dựa trên hoạt động ABC"}
+{"qid": "q12", "qtype": "factoid", "archive_id": 204, "question": "Khảo sát trà sữa hỏi bao nhiêu sinh viên?", "gold_snippet": "Nhóm khảo sát 250 sinh viên"}
+{"qid": "q13", "qtype": "factoid", "archive_id": 205, "question": "Homestay cần công suất phòng bao nhiêu để bù chi phí?", "gold_snippet": "công suất phòng cần đạt 45%"}
+{"qid": "q14", "qtype": "factoid", "archive_id": 206, "question": "Nhóm nhân sự đã phỏng vấn sâu bao nhiêu người?", "gold_snippet": "12 nhân viên và 3 quản lý cửa hàng"}
+{"qid": "q15", "qtype": "factoid", "archive_id": 207, "question": "Bài toán giao rau được giải bằng công cụ gì cho mấy điểm giao?", "gold_snippet": "giải bằng Excel Solver cho 8 điểm giao"}
+{"qid": "q16", "qtype": "factoid", "archive_id": 208, "question": "Sinh viên được giảm giá vé khi đặt trước bao nhiêu ngày?", "gold_snippet": "giảm giá cho sinh viên đặt trước 30 ngày"}
+{"qid": "q17", "qtype": "paraphrase", "archive_id": 101, "question": "Trả sách trễ hạn thì bị phạt thế nào?", "gold_snippet": "Phí phạt quá hạn được tính 2.000 đồng mỗi ngày mỗi cuốn"}
+{"qid": "q18", "qtype": "paraphrase", "archive_id": 104, "question": "Làm sao để hai bệnh nhân không giành cùng một giờ khám?", "gold_snippet": "dùng ràng buộc unique trên cặp bác sĩ và thời điểm bắt đầu"}
+{"qid": "q19", "qtype": "paraphrase", "archive_id": 103, "question": "Chuyển hàng giữa các chi nhánh mà không bị lệch số lượng thì làm sao?", "gold_snippet": "trong một transaction để không lệch số lượng"}
+{"qid": "q20", "qtype": "paraphrase", "archive_id": 108, "question": "Chatbot xử lý thế nào khi không biết câu trả lời?", "gold_snippet": "chatbot trả lời rằng chưa có thông tin và đưa số điện thoại phòng đào tạo"}
+{"qid": "q21", "qtype": "paraphrase", "archive_id": 202, "question": "Điều gì đe doạ doanh thu quán cà phê nhiều nhất?", "gold_snippet": "doanh thu giảm mạnh trong kỳ nghỉ hè khi sinh viên về quê"}
+{"qid": "q22", "qtype": "paraphrase", "archive_id": 204, "question": "Yếu tố nào quyết định việc sinh viên chọn quán trà sữa?", "gold_snippet": "vị trí gần cổng trường ảnh hưởng mạnh hơn khuyến mãi"}
+{"qid": "q23", "qtype": "paraphrase", "archive_id": 206, "question": "Nhân viên mới hay nghỉ việc sớm thì siêu thị nên làm gì?", "gold_snippet": "chương trình kèm cặp nhân viên mới trong tuần đầu"}
+{"qid": "q24", "qtype": "paraphrase", "archive_id": 207, "question": "Mùa mưa thì nên đổi giờ chạy xe rau ra sao?", "gold_snippet": "dời giờ xuất phát sớm hơn 30 phút vào mùa mưa"}
+{"qid": "q25", "qtype": "no_accent", "archive_id": 102, "question": "quan ly ky tuc xa dang ky phong theo dot", "gold_snippet": "cho phép sinh viên đăng ký phòng trực tuyến theo đợt đầu năm học"}
+{"qid": "q26", "qtype": "no_accent", "archive_id": 105, "question": "chu san khoa san khi bao tri mat co", "gold_snippet": "khoá sân khi bảo trì mặt cỏ"}
+{"qid": "q27", "qtype": "no_accent", "archive_id": 106, "question": "hoc tu vung khi khong co mang luu o dau", "gold_snippet": "lưu cục bộ bằng SQLite để học được khi không có mạng"}
+{"qid": "q28", "qtype": "no_accent", "archive_id": 107, "question": "bien so cong ra khong khop thi barie co mo khong", "gold_snippet": "barie không mở và bảo vệ được báo trên màn hình"}
+{"qid": "q29", "qtype": "no_accent", "archive_id": 201, "question": "tiem sach cu truyen thong tren kenh nao", "gold_snippet": "Kênh truyền thông chính là TikTok"}
+{"qid": "q30", "qtype": "no_accent", "archive_id": 203, "question": "don hang nho bi tinh thieu chi phi gi", "gold_snippet": "bị tính thiếu chi phí chuẩn bị máy"}
+{"qid": "q31", "qtype": "no_accent", "archive_id": 205, "question": "homestay co bao nhieu phong va khach muc tieu la ai", "gold_snippet": "homestay 6 phòng ở vùng ven thành phố"}
+{"qid": "q32", "qtype": "no_accent", "archive_id": 208, "question": "chong dau co ve xe tet bang cach nao", "gold_snippet": "giới hạn số vé mỗi tài khoản"}
