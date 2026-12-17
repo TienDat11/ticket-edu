@@ -55,3 +55,11 @@ Mọi tài khoản dưới đây là dữ liệu hư cấu do `seed.ts` tạo, c
 - [ ] Nhập lại một minh chứng trùng nội dung (kể cả khác hoa/thường hoặc khoảng trắng thừa): hiện cảnh báo **Minh chứng này đã có, do {tên} ghi lúc {giờ}**.
 - [ ] Trên minh chứng của bạn cùng nhóm: bấm **Xác nhận** hoặc **Phản đối** (có hộp thoại xác nhận và ô **Lý do phản đối**).
 - [ ] Sau khi nhóm trưởng nộp bài nhóm: quay lại `/nhom/<id>` thấy hộp thông báo **Nhóm đã nộp bài nên không sửa được nữa** và toàn bộ biểu mẫu thêm/sửa đều ẩn.
+
+### T16 — Trang giảng viên: lớp, bài nộp, hàng chờ, chấm và chốt điểm
+- [ ] Đăng nhập bằng `gv.lan@uni.test`: trang `/giang-vien` liệt kê mỗi lớp học phần trong một thẻ kèm cột **Chưa chấm** cho từng bài tập.
+- [ ] Bấm **Chấm bài** vào một bài tập (`/giang-vien/bai-tap/<id>`): thấy danh sách bài nộp kèm cột **Nộp muộn**, **Trạng thái**, nút **Tạo bản chấm nháp** và **Chấm tay** (hoặc **Mở bản chấm** nếu đã tạo nháp).
+- [ ] Khi dịch vụ AI tắt (503): bấm **Tạo bản chấm nháp** hiển thị cảnh báo **Chưa chạy được chấm nháp, bạn vẫn chấm tay được** và nút **Chấm tay** chuyển sang nút chính (`primary`).
+- [ ] Mở **Hàng chờ chấm** (`/giang-vien/hang-cho`): các mục `needsReview` và độ tin cậy thấp đứng đầu, hiển thị độ tin cậy hai chữ số thập phân (ví dụ `0,40`), lý do tiếng Việt và nút **Duyệt**.
+- [ ] Mở trang chấm `/giang-vien/cham/<id>`: khi còn mục chưa duyệt, nút **Chốt điểm** bị khoá kèm dòng **Còn n mục chưa duyệt**; sau khi duyệt đủ từng mục (**Giữ điểm nháp** / **Sửa điểm** / **Chấm tay**), bấm **Chốt điểm** hiện hộp thoại xác nhận **Sau khi chốt, sinh viên sẽ thấy điểm và bạn không sửa được nữa**.
+- [ ] Đăng nhập bằng `sv.an@uni.test` rồi mở `/giang-vien/hang-cho`: thấy thông báo **Trang này không dành cho vai trò của bạn.**.
