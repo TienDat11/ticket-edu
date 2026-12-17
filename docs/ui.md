@@ -70,3 +70,16 @@ Mọi tài khoản dưới đây là dữ liệu hư cấu do `seed.ts` tạo, c
 - [ ] Mở **Kho bài khoá trước** (`/kho-bai`) bằng `gv.hung@uni.test` (khoa Kinh tế) và tìm từ khoá đề tài CNTT: chỉ nhận kết quả thuộc học phần khoa Kinh tế, có dòng **Lần tìm này được ghi nhật ký**; nếu không khớp hiện **Không có bài nào khớp trong khoa của bạn.**; nếu AI tắt (503) hiện **Chưa tìm được lúc này, thử lại sau ít phút**.
 - [ ] Đăng nhập bằng `admin@uni.test` hoặc `truongkhoa.cntt@uni.test` và mở **Nhật ký** (`/nhat-ky`): bảng hiển thị cột **Lúc**, **Người**, **Việc** (nhãn tiếng Việt như **Nộp bài**, **Chốt điểm**, **Tìm trong kho bài**), **Đối tượng** và nút **Xem thêm** khi còn trang kế tiếp.
 - [ ] Đăng nhập bằng `sv.an@uni.test` và mở `/kho-bai` hoặc `/nhat-ky`: thấy thông báo thân thiện **Trang này không dành cho vai trò của bạn.**.
+
+## 4. Kiểm thử E2E trình duyệt tự động (Playwright — T18)
+
+Chạy toàn bộ 10 hành trình chính của sinh viên và nhóm cùng 2 bài smoke trên trình duyệt Chromium thật ở cả hai kích thước màn hình (`desktop` — Desktop Chrome và `mobile` — Pixel 7):
+
+```bash
+docker compose up -d --build --wait
+npx playwright install chromium
+npm run test:browser
+```
+
+- Tổng số bài kiểm thử: **24 test** (`12 × 2` thiết bị), dữ liệu tạo mới độc lập qua API fixture cho từng bài test.
+- Nếu có bài thất bại, mở báo cáo kèm ảnh chụp và trace tại `apps/web/playwright-report/index.html`.

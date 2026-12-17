@@ -23,8 +23,9 @@ export class AppShell {
     return this.page.getByLabel(label);
   }
 
+  /** Tìm thông báo trong vùng nội dung chính (bỏ qua __next-route-announcer__ rỗng ngoài main). */
   alert(): Locator {
-    return this.page.getByRole('alert');
+    return this.main.getByRole('alert');
   }
 
   async hasHorizontalOverflow(): Promise<boolean> {
