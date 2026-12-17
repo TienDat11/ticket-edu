@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SubmissionForm } from '@/components/SubmissionForm';
+import {
+  StudentGradeSection,
+  type ConsentStatusView,
+  type StudentGradeView,
+} from '@/components/archive/StudentGradeSection';
 import { ApiError } from '@/lib/api-client';
 import { ASSIGNMENT_KIND_LABEL, SUBMISSION_STATUS_LABEL, labelOf } from '@/lib/constants';
 import { dueLabel, formatDateTime, formatNumber } from '@/lib/format';
@@ -60,6 +65,28 @@ async function loadMySubmission(id: number): Promise<SubmissionOut | null> {
     return await authedFetch<SubmissionOut>(`/assignments/${id}/submissions/me`);
   } catch (err) {
     if (err instanceof ApiError && (err.status === 404 || err.status === 403)) {
+      return null;
+    }
+    throw err;
+  }
+}
+
+async function loadMyGrade(submissionId: number): Promise<StudentGradeView | null> {
+  try {
+    return await authedFetch<StudentGradeView>(`/submissions/${submissionId}/grade`);
+  } catch (err) {
+    if (err instanceof ApiError && [403, 404, 422].includes(err.status)) {
+      return null;
+    }
+    throw err;
+  }
+}
+
+async function loadConsentStatus(submissionId: number): Promise<ConsentStatusView | null> {
+  try {
+    return await authedFetch<ConsentStatusView>(`/submissions/${submissionId}/archive-consent`);
+  } catch (err) {
+    if (err instanceof ApiError && (err.status === 403 || err.status === 404)) {
       return null;
     }
     throw err;
@@ -167,10 +194,15 @@ function SubmissionSection({
 }) {
   if (isLockedSubmission(submission)) {
     return (
-      <div className="card">
+      <div className="card stack">
         <h2>Bài nộp</h2>
         <div className="notice">Bài đã được chấm nên không nộp lại được</div>
         <pre className="codePreview">{submission.text}</pre>
+        <div>
+          <Link href="/" className="actionLink actionLinkPrimary">
+            Về Bài của tôi
+          </Link>
+        </div>
       </div>
     );
   }
@@ -214,10 +246,23 @@ export default async function AssignmentDetailPage({
   }
 
   const submission = await loadMySubmission(assignmentId);
+  const locked = isLockedSubmission(submission);
+  const [grade, consent] = locked
+    ? await Promise.all([loadMyGrade(submission.id), loadConsentStatus(submission.id)])
+    : [null, null];
 
   return (
     <section className="stack">
       <AssignmentHeader detail={loaded.detail} submission={submission} />
+      {locked && grade !== null && (
+        <StudentGradeSection
+          assignmentId={assignmentId}
+          submissionId={submission.id}
+          submissionStatus={submission.status}
+          grade={grade}
+          consent={consent}
+        />
+      )}
       <RubricTable rubric={loaded.detail.rubric} />
       <SubmissionSection detail={loaded.detail} submission={submission} />
     </section>

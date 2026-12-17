@@ -7,6 +7,7 @@ import type {
   TeacherSubmissionItem,
 } from '@/app/(app)/giang-vien/types';
 import { Forbidden } from '@/components/Forbidden';
+import { ArchivePublishCell } from '@/components/teacher/ArchivePublishCell';
 import { SubmissionAssessCell } from '@/components/teacher/SubmissionAssessCell';
 import { ApiError } from '@/lib/api-client';
 import { ASSIGNMENT_KIND_LABEL, SUBMISSION_STATUS_LABEL, labelOf } from '@/lib/constants';
@@ -143,6 +144,7 @@ export default async function TeacherAssignmentSubmissionsPage({
                   <th>Nộp muộn</th>
                   <th>Trạng thái</th>
                   <th>Chấm bài</th>
+                  <th>Kho bài</th>
                 </tr>
               </thead>
               <tbody>
@@ -172,6 +174,13 @@ export default async function TeacherAssignmentSubmissionsPage({
                         submissionStatus={item.status}
                         latestAssessment={assessments.get(item.id) ?? null}
                         isPrimaryRow={item.id === primaryId}
+                      />
+                    </td>
+                    <td>
+                      <ArchivePublishCell
+                        assignmentId={assignment.id}
+                        submissionId={item.id}
+                        submissionStatus={item.status}
                       />
                     </td>
                   </tr>
