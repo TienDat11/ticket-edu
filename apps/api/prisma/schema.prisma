@@ -1,0 +1,347 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  SENIOR_TEACHER
+  ADMIN
+}
+
+enum GroupStatus {
+  ACTIVE
+  SUBMITTED
+  GRADED
+  ARCHIVED
+}
+
+enum AssignmentKind {
+  INDIVIDUAL
+  GROUP
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  GRADED
+  ARCHIVED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum EvidenceKind {
+  NOTE
+  LINK
+  FILE
+  MEETING
+}
+
+enum AckVerdict {
+  CONFIRM
+  DISPUTE
+}
+
+enum PeerRound {
+  MID
+  FINAL
+}
+
+enum AssessmentStatus {
+  DRAFT
+  FINAL
+}
+
+enum ItemDecision {
+  PENDING
+  ACCEPTED
+  EDITED
+  MANUAL
+}
+
+model Department {
+  id      Int      @id @default(autoincrement())
+  code    String   @unique @db.VarChar(20)
+  name    String   @db.VarChar(200)
+  users   User[]
+  courses Course[]
+
+  @@map("departments")
+}
+
+model User {
+  id           Int         @id @default(autoincrement())
+  email        String      @unique @db.VarChar(254)
+  displayName  String      @map("display_name") @db.VarChar(120)
+  studentCode  String?     @unique @map("student_code") @db.VarChar(12)
+  role         Role
+  departmentId Int?        @map("department_id")
+  department   Department? @relation(fields: [departmentId], references: [id])
+  createdAt    DateTime    @default(now()) @map("created_at")
+
+  @@map("users")
+}
+
+model Course {
+  id           Int          @id @default(autoincrement())
+  code         String       @db.VarChar(20)
+  term         String       @db.VarChar(10)
+  title        String       @db.VarChar(200)
+  departmentId Int          @map("department_id")
+  teacherId    Int          @map("teacher_id")
+  department   Department   @relation(fields: [departmentId], references: [id])
+  enrollments  Enrollment[]
+  assignments  Assignment[]
+
+  @@unique([code, term])
+  @@index([teacherId])
+  @@map("courses")
+}
+
+model Enrollment {
+  courseId  Int      @map("course_id")
+  userId    Int      @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  course    Course   @relation(fields: [courseId], references: [id])
+
+  @@id([courseId, userId])
+  @@index([userId])
+  @@map("enrollments")
+}
+
+/// Mọi bài tập của học phần, từ bài 1: cá nhân hoặc nhóm.
+model Assignment {
+  id          Int            @id @default(autoincrement())
+  courseId    Int            @map("course_id")
+  code        String         @db.VarChar(20)
+  title       String         @db.VarChar(200)
+  kind        AssignmentKind
+  dueAt       DateTime       @map("due_at")
+  rubric      Json           @default("[]")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  course      Course         @relation(fields: [courseId], references: [id])
+  groups      Group[]
+  submissions Submission[]
+
+  @@unique([courseId, code])
+  @@map("assignments")
+}
+
+model Group {
+  id           Int           @id @default(autoincrement())
+  assignmentId Int           @map("assignment_id")
+  name         String        @db.VarChar(80)
+  topic        String        @db.VarChar(300)
+  leaderId     Int?          @map("leader_id")
+  status       GroupStatus   @default(ACTIVE)
+  version      Int           @default(1)
+  assignment   Assignment    @relation(fields: [assignmentId], references: [id])
+  members      GroupMember[]
+  tasks        Task[]
+  evidence     Evidence[]
+
+  @@unique([assignmentId, name])
+  @@map("groups")
+}
+
+model GroupMember {
+  groupId Int   @map("group_id")
+  userId  Int   @map("user_id")
+  group   Group @relation(fields: [groupId], references: [id])
+
+  @@id([groupId, userId])
+  @@index([userId])
+  @@map("group_members")
+}
+
+model Task {
+  id          Int        @id @default(autoincrement())
+  groupId     Int        @map("group_id")
+  title       String     @db.VarChar(200)
+  description String     @default("")
+  assigneeId  Int?       @map("assignee_id")
+  status      TaskStatus @default(TODO)
+  size        Int        @default(1) @db.SmallInt
+  sizeSetById Int?       @map("size_set_by_id")
+  dueAt       DateTime?  @map("due_at")
+  version     Int        @default(1)
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+  group       Group      @relation(fields: [groupId], references: [id])
+  evidence    Evidence[]
+
+  @@index([groupId, status, id]) // GET /groups/:id/tasks
+  @@map("tasks")
+}
+
+model Evidence {
+  id          Int           @id @default(autoincrement())
+  groupId     Int           @map("group_id")
+  taskId      Int?          @map("task_id")
+  authorId    Int           @map("author_id")
+  kind        EvidenceKind
+  body        String
+  textChars   Int           @map("text_chars")
+  contentHash String        @map("content_hash") @db.Char(64)
+  attendeeIds Int[]         @default([]) @map("attendee_ids")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  group       Group         @relation(fields: [groupId], references: [id])
+  task        Task?         @relation(fields: [taskId], references: [id])
+  acks        EvidenceAck[]
+
+  @@unique([groupId, contentHash])
+  @@index([groupId, createdAt, id]) // GET /groups/:id/evidence, mới trước
+  @@map("evidence")
+}
+
+model EvidenceAck {
+  evidenceId Int        @map("evidence_id")
+  userId     Int        @map("user_id")
+  verdict    AckVerdict
+  note       String?    @db.VarChar(500)
+  createdAt  DateTime   @default(now()) @map("created_at")
+  evidence   Evidence   @relation(fields: [evidenceId], references: [id])
+
+  @@id([evidenceId, userId])
+  @@map("evidence_acks")
+}
+
+model PeerRating {
+  groupId   Int       @map("group_id")
+  round     PeerRound
+  raterId   Int       @map("rater_id")
+  rateeId   Int       @map("ratee_id")
+  score     Int       @db.SmallInt
+  comment   String?   @db.VarChar(1000)
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@id([groupId, round, raterId, rateeId])
+  @@map("peer_ratings")
+}
+
+/// Bài nộp: của một sinh viên (bài cá nhân) hoặc của một nhóm (bài nhóm).
+model Submission {
+  id           Int              @id @default(autoincrement())
+  assignmentId Int              @map("assignment_id")
+  studentId    Int?             @map("student_id")
+  groupId      Int?             @unique @map("group_id")
+  text         String
+  textChars    Int              @map("text_chars")
+  contentHash  String           @map("content_hash") @db.Char(64)
+  late         Boolean          @default(false)
+  status       SubmissionStatus @default(SUBMITTED)
+  version      Int              @default(1)
+  submittedAt  DateTime         @default(now()) @map("submitted_at")
+  assignment   Assignment       @relation(fields: [assignmentId], references: [id])
+  assessments  Assessment[]
+  consents     ArchiveConsent[]
+
+  @@unique([assignmentId, studentId])
+  @@index([assignmentId, submittedAt, id]) // GET /assignments/:id/submissions (keyset)
+  @@index([contentHash])
+  @@map("submissions")
+}
+
+model ArchiveConsent {
+  submissionId Int        @map("submission_id")
+  userId       Int        @map("user_id")
+  consent      Boolean
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+  submission   Submission @relation(fields: [submissionId], references: [id])
+
+  @@id([submissionId, userId])
+  @@map("archive_consents")
+}
+
+model Assessment {
+  id           Int              @id @default(autoincrement())
+  submissionId Int              @map("submission_id")
+  provider     String           @db.VarChar(20)
+  model        String           @db.VarChar(80)
+  status       AssessmentStatus @default(DRAFT)
+  createdById  Int              @map("created_by_id")
+  createdAt    DateTime         @default(now()) @map("created_at")
+  finalizedAt  DateTime?        @map("finalized_at")
+  submission   Submission       @relation(fields: [submissionId], references: [id])
+  items        AssessmentItem[]
+
+  @@index([submissionId, id])
+  @@map("assessments")
+}
+
+model AssessmentItem {
+  id              Int          @id @default(autoincrement())
+  assessmentId    Int          @map("assessment_id")
+  criterionKey    String       @map("criterion_key") @db.VarChar(40)
+  memberId        Int?         @map("member_id")
+  suggestedPoints Decimal?     @map("suggested_points") @db.Decimal(5, 2)
+  rationale       String       @default("")
+  citations       Int[]        @default([])
+  confidence      Decimal      @db.Decimal(3, 2)
+  needsReview     Boolean      @map("needs_review")
+  reasons         String[]     @default([])
+  decision        ItemDecision @default(PENDING)
+  finalPoints     Decimal?     @map("final_points") @db.Decimal(5, 2)
+  teacherNote     String?      @map("teacher_note") @db.VarChar(1000)
+  decidedById     Int?         @map("decided_by_id")
+  decidedAt       DateTime?    @map("decided_at")
+  assessment      Assessment   @relation(fields: [assessmentId], references: [id])
+
+  @@unique([assessmentId, criterionKey, memberId])
+  @@map("assessment_items")
+}
+
+model ArchiveEntry {
+  id            Int       @id @default(autoincrement())
+  submissionId  Int?      @unique @map("submission_id")
+  /// Khoá cho bài khoá cũ nhập từ file (chưa từng nộp qua hệ thống), vd "import:101".
+  legacyKey     String?   @unique @map("legacy_key") @db.VarChar(40)
+  departmentId  Int       @map("department_id")
+  courseCode    String    @map("course_code") @db.VarChar(20)
+  term          String    @db.VarChar(10)
+  title         String    @db.VarChar(300)
+  text          String
+  gradeBand     String?   @map("grade_band") @db.VarChar(10)
+  publishedById Int       @map("published_by_id")
+  publishedAt   DateTime  @default(now()) @map("published_at")
+  unpublishedAt DateTime? @map("unpublished_at")
+
+  @@index([departmentId])
+  @@map("archive_entries")
+}
+
+model AuditLog {
+  id           BigInt   @id @default(autoincrement())
+  actorId      Int?     @map("actor_id")
+  action       String   @db.VarChar(50)
+  entityType   String   @map("entity_type") @db.VarChar(30)
+  entityId     Int?     @map("entity_id")
+  departmentId Int?     @map("department_id")
+  meta         Json     @default("{}")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([departmentId, id])
+  @@index([entityType, entityId])
+  @@index([actorId, id])
+  @@map("audit_log")
+}
+
+model IdempotencyKey {
+  key         String   @id @db.VarChar(100)
+  actorId     Int      @map("actor_id")
+  requestHash String   @map("request_hash") @db.Char(64)
+  entityId    Int      @map("entity_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("idempotency_keys")
+}

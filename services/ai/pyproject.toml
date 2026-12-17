@@ -1,0 +1,148 @@
+[project]
+name = "ticketflow-edu-ai"
+version = "0.1.0"
+description = "Tìm kho bài cũ cho giảng viên và nháp chấm có độ tin cậy; tái dùng lõi P4 RAGScore"
+requires-python = ">=3.13"
+dependencies = [
+  "fastapi>=0.168,<1",
+  "uvicorn[standard]>=0.50,<1",
+  "pydantic>=2.14,<3",
+  "pydantic-settings>=2.12,<3",
+  "psycopg[binary]>=3.3,<4",
+  "numpy>=2.3,<3",
+  "bm25s>=0.3,<0.4",
+  "httpx>=0.28,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=9.2", "pytest-randomly>=5.1", "pytest-timeout>=2.4", "pytest-cov>=7.1",
+  "ruff>=0.17.7", "mypy>=2.4.1", "import-linter>=2.17",
+  "httpx2>=2.18",   # TestClient của starlette 1.10 cần httpx2
+]
+fastembed = ["fastembed>=0.9"]
+
+[build-system]
+requires = ["hatchling>=1.29"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ai", "eval", "tools"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q -ra"
+strict = true                 # pytest 9: bật strict_config, strict_markers, strict_xfail, strict_parametrization_ids
+filterwarnings = ["error"]    # cảnh báo = lỗi
+timeout = 60                  # pytest-timeout: test treo thì fail
+markers = [
+  "integration: cần stack docker compose đang chạy",
+  "regression: khoá một lỗi đã từng xảy ra; tên test ghi mã lỗi hoặc ngày",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["ai", "eval"]
+
+[tool.coverage.report]
+fail_under = 85               # chỉ áp ở CI khi mọi ticket Python (T8, T9) đã xong
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@overload"]
+
+[tool.ruff]
+extend-exclude = ["pytest-of-*"]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["ALL"]              # bật mọi luật; chỉ tắt những luật dưới đây, mỗi luật có lý do
+ignore = [
+  "D1",       # không bắt docstring cho mọi hàm: tên hàm và kiểu đã nói đủ
+  "CPY001",   # không cần dòng bản quyền đầu file
+  "COM812",   # xung đột với ruff format
+  "ISC001",   # xung đột với ruff format
+  "TRY003",   # AppError nhận câu tiếng Việt trực tiếp là chủ ý (mã lỗi đã ở ErrorCode)
+  "EM101",    # như trên
+  "EM102",    # như trên
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+  "S101",     # assert là cách viết test
+  "PLR2004",  # số cụ thể trong assert là kỳ vọng, không phải magic number
+  "ANN",      # không bắt chú thích kiểu cho test và fixture
+  "ARG001",   # fixture pytest nhận qua tham số dù không dùng
+  "INP001",   # thư mục test không cần __init__.py
+  "S105",     # token giả trong test
+  "S106",     # như trên
+  "PLC0415",  # import trong hàm test để chứng minh module chưa có (test đỏ trước)
+]
+"tools/**" = ["T201"]         # công cụ dòng lệnh in kết quả ra màn hình
+"eval/**" = ["T201"]          # như trên
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"  # cấm mọi import tương đối, kể cả "from . import x"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"os.environ".msg = "Đọc cấu hình qua ai.config.Settings, không đọc os.environ"
+"os.getenv".msg = "Đọc cấu hình qua ai.config.Settings, không đọc os.getenv"
+"requests".msg = "Dùng httpx (có timeout bắt buộc)"
+
+[tool.ruff.lint.isort]
+known-first-party = ["ai", "eval", "tools"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8            # hàm rẽ nhánh quá 8 đường thì tách hàm
+
+[tool.ruff.lint.pylint]
+max-args = 5                  # quá 5 tham số thì gom vào dataclass
+max-branches = 10
+max-returns = 4
+max-statements = 40
+
+[tool.mypy]
+python_version = "3.13"
+files = ["ai", "eval", "tools"]       # tests/ KHÔNG vào đây (test đỏ import module chưa có)
+strict = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool", "possibly-undefined"]
+plugins = ["pydantic.mypy"]
+explicit_package_bases = true
+mypy_path = "."
+
+[[tool.mypy.overrides]]
+module = ["fastembed", "fastembed.*"]   # extra tuỳ chọn, CI không cài
+ignore_missing_imports = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.importlinter]
+root_packages = ["ai", "eval"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Lõi thuần (chuẩn hoá chữ, tìm kiếm, schema, eval) không biết web, DB hay mạng"
+type = "forbidden"
+source_modules = ["ai.textnorm", "ai.errors", "ai.retrieval", "ai.assess.schemas", "eval"]
+forbidden_modules = ["ai.main", "ai.container", "ai.deps", "ai.security", "ai.http_errors", "ai.infra", "ai.routes", "fastapi", "starlette", "psycopg", "httpx"]
+
+[[tool.importlinter.contracts]]
+name = "Hạ tầng không gọi ngược lên web"
+type = "forbidden"
+source_modules = ["ai.infra"]
+forbidden_modules = ["ai.main", "ai.routes", "ai.deps", "ai.security"]
+
+[[tool.importlinter.contracts]]
+name = "Route không tự mở DB (chỉ nhận Container)"
+type = "forbidden"
+source_modules = ["ai.routes"]
+forbidden_modules = ["ai.infra", "psycopg"]
+allow_indirect_imports = true

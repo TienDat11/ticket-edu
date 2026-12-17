@@ -1,0 +1,46 @@
+/* Token màu: chỉ khai báo ở đây. Component dùng var(--...), không viết mã màu rời. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1d2330;
+  --text-muted: #4a5468;
+  --border: #c5cbd6;
+  --accent: #1f5fbf;
+  --on-accent: #ffffff;
+  --focus: #f0a500;
+  --danger: #b3261e;
+  --danger-bg: #fdecea;
+  --success: #1e7a3c;
+  --success-bg: #e8f5ec;
+  --info-bg: #e8f0fb;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  font-size: 16px;
+}
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+}
+.topbar {
+  padding: 12px 20px;
+  font-weight: 600;
+  background: var(--text);
+  color: var(--on-accent);
+}
+main {
+  padding: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

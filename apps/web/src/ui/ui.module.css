@@ -1,0 +1,90 @@
+/* Token dùng chung: chữ 16px, tương phản >= 4.5:1, vùng bấm >= 44px, viền focus rõ. */
+.button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-accent);
+}
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.button:focus-visible,
+.input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.field {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+.label {
+  font-weight: 600;
+}
+.hint {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.input {
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.error {
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+.alert {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border-left: 4px solid;
+  margin-bottom: 1rem;
+}
+.alert_error {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+.alert_success {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+.alert_info {
+  border-color: var(--accent);
+  background: var(--info-bg);
+}
+.empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--text-muted);
+}
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  border: 1px solid currentColor;
+}
+textarea.input {
+  min-height: 6rem;
+  resize: vertical;
+}

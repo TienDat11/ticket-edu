@@ -1,0 +1,11 @@
+node_modules
+dist
+.next
+package-lock.json
+apps/api/prisma/migrations
+apps/api/src/generated
+playwright-report
+test-results
+*.md
+*.yml
+*.yaml

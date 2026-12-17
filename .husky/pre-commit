@@ -1,0 +1,10 @@
+# Cổng lúc commit. Agent KHÔNG được commit với --no-verify.
+npx lint-staged
+npm run typecheck
+npm test
+# Phần Python (services/ai) chỉ chạy khi commit có đụng tới nó. .venv tạo theo README mục "Máy dev".
+if git diff --cached --name-only | grep -q '^services/ai/'; then
+  (cd services/ai && .venv/bin/ruff format --check . && .venv/bin/ruff check . && .venv/bin/mypy \
+    && .venv/bin/lint-imports && .venv/bin/python -m tools.check_hardcode ai eval \
+    && .venv/bin/pytest tests/unit -x)
+fi

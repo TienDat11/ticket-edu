@@ -1,0 +1,94 @@
+name: ticketflow-edu
+
+# Mọi giá trị đọc từ .env (cp .env.example .env). Ở đây chỉ ghi đè địa chỉ bên trong mạng docker.
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+      AI_READER_PASSWORD: ${AI_READER_PASSWORD:?Chay cp .env.example .env truoc}
+    ports: ["127.0.0.1:55445:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql  # Postgres 18 đổi chỗ data: mount thư mục cha
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build: {context: ., dockerfile: apps/api/Dockerfile}
+    command: ["sh", "-c", "npm run migrate:deploy && node dist/seed.js"]
+    env_file: .env
+    environment:  # trong mạng docker: ghi đè URL host ở .env
+      DATABASE_URL: postgresql://app:app@postgres:5432/app
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: "no"
+
+  ai:
+    build: {context: services/ai}
+    env_file: .env  # AI_INTERNAL_TOKEN, LLM_PROVIDER, EMBEDDER, OLLAMA_* lấy từ đây
+    environment:
+      READER_DATABASE_URL: postgresql://ai_reader:${AI_READER_PASSWORD:?Chay cp .env.example .env truoc}@postgres:5432/app
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:8115:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health').status==200 else 1)"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  api:
+    build: {context: ., dockerfile: apps/api/Dockerfile}
+    env_file: .env  # AUTH_SECRET, AI_INTERNAL_TOKEN, CORS_ORIGIN, DEV_LOGIN lấy từ đây
+    environment:
+      DATABASE_URL: postgresql://app:app@postgres:5432/app
+      AI_BASE_URL: http://ai:8000
+      PORT: "3000"
+    ports: ["127.0.0.1:3115:3000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      ai: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?Chay cp .env.example .env truoc}
+    environment:
+      API_INTERNAL_URL: http://api:3000
+    ports: ["127.0.0.1:3015:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  # Chỉ chạy khi gọi: docker compose --profile load run --rm k6 run /scripts/deadline-night.js
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: ["load"]
+    environment:
+      API_URL: http://api:3000
+    volumes:
+      - ./load/k6:/scripts:ro
+      - ./load/results:/results
+    depends_on:
+      api: {condition: service_healthy}
+
+volumes:
+  pgdata:
