@@ -44,6 +44,7 @@ class ArchiveIndex:
                         "text": text,
                     }
                 )
+        self._row_of = {c["chunk_id"]: i for i, c in enumerate(self.chunks)}
         self.sha256 = self._signature(docs, embedder.name, chunk_size, overlap)
         if self.chunks:
             self._vectors = embedder.embed([c["text"] for c in self.chunks])
@@ -99,8 +100,7 @@ class ArchiveIndex:
         }
 
     def _vector_scores(self, query: str, candidates: list[dict[str, Any]]) -> dict[str, float]:
-        by_id = {c["chunk_id"]: i for i, c in enumerate(candidates)}
-        rows = [by_id[c["chunk_id"]] for c in candidates]
+        rows = [self._row_of[c["chunk_id"]] for c in candidates]
         q = self.embedder.embed([query])[0]
         scores = self._vectors[rows] @ q
         return {c["chunk_id"]: float(s) for c, s in zip(candidates, scores, strict=True)}

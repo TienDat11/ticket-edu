@@ -24,8 +24,9 @@ def run(embedder_name: str = "hash") -> dict[str, Any]:
 
     leak_count = 0
     for probe in probes:
-        hits = index.search(probe["question"], department_ids=probe["scope"], mode="hybrid", k=K)
-        leak_count += sum(1 for h in hits if h["department_id"] not in probe["scope"])
+        for mode in MODES:
+            hits = index.search(probe["question"], department_ids=probe["scope"], mode=mode, k=K)
+            leak_count += sum(1 for h in hits if h["department_id"] not in probe["scope"])
 
     modes_summary: dict[str, Any] = {}
     for mode in MODES:

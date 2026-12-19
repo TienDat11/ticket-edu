@@ -107,3 +107,31 @@ def test_sha_is_stable_and_tracks_content():
 def test_unknown_mode_raises(index):
     with pytest.raises(ValueError, match="magic"):
         index.search("x", department_ids=[CNTT], mode="magic", k=3)
+
+
+@pytest.mark.regression
+@pytest.mark.parametrize("mode", ["vector", "hybrid"])
+def test_filtered_department_uses_global_vector_rows_2026_12_19(index, mode):
+    mkt_hits = index.search(
+        "chiến dịch marketing thư viện sách cũ", department_ids=[KT], mode=mode, k=2
+    )
+    social_hits = index.search(
+        "khảo sát khách hàng thẻ thành viên mạng xã hội", department_ids=[KT], mode=mode, k=2
+    )
+    fin_hits = index.search("phân tích tài chính doanh nghiệp", department_ids=[KT], mode=mode, k=2)
+    cntt_hits = index.search(
+        "chuẩn hoá cơ sở dữ liệu bán hàng 3NF", department_ids=[CNTT], mode=mode, k=3
+    )
+    assert mkt_hits[0]["archive_id"] == 4
+    assert social_hits[0]["archive_id"] == 4
+    assert fin_hits[0]["archive_id"] == 5
+    assert cntt_hits[0]["archive_id"] == 3
+    if mode == "vector":
+        unfiltered_kt = [
+            (h["chunk_id"], h["score"])
+            for h in index.search(
+                "phân tích tài chính doanh nghiệp", department_ids=[CNTT, KT], mode="vector", k=5
+            )
+            if h["department_id"] == KT
+        ]
+        assert [(h["chunk_id"], h["score"]) for h in fin_hits] == unfiltered_kt
