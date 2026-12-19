@@ -55,8 +55,8 @@ Tổng dung lượng DB `app`: **`1094 MB`** (`1,146,984,127` bytes ≈ **`1.07 
 - **Tổng số lượt sinh viên hoàn tất (`iterations`):** `31,995` (**`118.50 lượt/s`**; `dropped_iterations = 13,304` khi chạm trần `1500` VU)
 - **Tỉ lệ lỗi HTTP thực (`http_req_failed`):** **`0.0108%`** (`11 / 102,299` request) — **ĐẠT** ngưỡng `< 1%` (`rate<0.01`)
 - **Tỉ lệ kiểm tra nghiệp vụ (`checks`):** **`99.99%`** (`102,288 / 102,299` pass) — **ĐẠT** ngưỡng `> 99%` (`rate>0.99`):
-  - `list 200`: `31,995 / 31,995` (`100.00%`)
-  - `mine 200 or 404`: `31,995 / 31,995` (`100.00%`)
+  - `list 200`: `31,994 / 31,994` (`100.00%`)
+  - `mine 200 or 404`: `31,994 / 31,994` (`100.00%`)
   - `login 200`: `31,939 / 31,940` (`99.997%`)
   - `submit 200/201/409`: `6,361 / 6,371` (`99.843%`)
 
@@ -65,10 +65,10 @@ Tổng dung lượng DB `app`: **`1094 MB`** (`1,146,984,127` bytes ≈ **`1.07 
 | Tag request | Endpoint | Số lượng (`req/s` trung bình) | avg (ms) | p50 (ms) | p95 (ms) | p99 (ms) | max (ms) | Mục tiêu `SLO=1` | Kết quả `SLO=1` |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | `login` | `POST /auth/dev-login` | 31,940 (`118.30/s`) | 855.33 | 1054.53 | 1113.94 | 1136.74 | 1170.98 | Không chặn (`max>=0`) | Đạt |
-| `list` | `GET /me/assignments?limit=20` | 31,995 (`118.50/s`) | 5115.35 | 6346.21 | 6476.20 | 6507.94 | 6556.27 | `p95 < 300 ms` | **Chưa đạt** (vượt trên 1 replica) |
-| `mine` | `GET /assignments/:id/submissions/me` | 31,995 (`118.50/s`) | 2560.66 | 3165.75 | 3264.63 | 3294.93 | 3333.69 | `p95 < 300 ms` | **Chưa đạt** (vượt trên 1 replica) |
-| `submit` | `POST /assignments/:id/submissions` | 6,369 (`23.59/s`) | 4255.90 | 5308.26 | 5432.61 | 5460.96 | 6410.77 | `p95 < 800 ms` | **Chưa đạt** (vượt trên 1 replica) |
-| **Tổng hợp** | `http_req_duration` (mọi request) | 102,299 (`378.88/s`) | 2930.13 | 3132.48 | 6434.25 | 6483.99 | 6556.27 | `http_req_failed < 1%`, `checks > 99%` | **Đạt độ tin cậy** (`k6` exit `99` do ngưỡng p95 `SLO=1`) |
+| `list` | `GET /me/assignments?limit=20` | 31,994 (`118.50/s`) | 5115.35 | 6346.21 | 6476.20 | 6507.94 | 6556.27 | `p95 < 300 ms` | **Chưa đạt** (vượt trên 1 replica) |
+| `mine` | `GET /assignments/:id/submissions/me` | 31,994 (`118.50/s`) | 2560.66 | 3165.75 | 3264.63 | 3294.93 | 3333.69 | `p95 < 300 ms` | **Chưa đạt** (vượt trên 1 replica) |
+| `submit` | `POST /assignments/:id/submissions` | 6,371 (`23.60/s`) | 4255.90 | 5308.26 | 5432.61 | 5460.96 | 6410.77 | `p95 < 800 ms` | **Chưa đạt** (vượt trên 1 replica) |
+| **Tổng hợp** | `http_req_duration` (mọi request) | 102,299 (`378.88/s`) | 2932.77 | 3133.56 | 6433.81 | 6485.83 | 6556.27 | `http_req_failed < 1%`, `checks > 99%` | **Đạt độ tin cậy** (`k6` exit `99` do ngưỡng p95 `SLO=1`) |
 
 *(Lưu ý: ở chế độ chạy không truyền `SLO=1`, kịch bản chỉ chặn `http_req_failed < 1%` và `checks > 99%` nên cả hai ngưỡng này đều xanh `✓`; khi bật `-e SLO=1`, `k6` thoát với mã `99` để báo vượt ngưỡng p95 `list`/`mine`/`submit`, đúng nguyên tắc không hạ mục tiêu SLO).*
 

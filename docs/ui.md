@@ -12,16 +12,33 @@ docker compose run --rm migrate node dist/seed.js
 
 Mở trình duyệt tại `http://localhost:3015` (cổng đọc từ `WEB_PORT` trong `.env`).
 
+Seed (`seed.ts`) **không tạo nhóm nào sẵn**. Trước khi thử trang nhóm T15/T16, giảng viên (hoặc dùng `gv.lan@uni.test`, chỉ chạy khi `DEV_LOGIN=1`) tạo nhóm cho bài `BTL` qua API trên Windows native:
+
+```powershell
+$login = Invoke-RestMethod -Method Post -Uri http://localhost:3115/auth/dev-login `
+  -ContentType 'application/json' -Body '{"email":"gv.lan@uni.test"}'
+$body = @{
+  name = 'G1'
+  topic = 'Hệ thống quản lý mượn trả thư viện'
+  leaderEmail = 'sv.an@uni.test'
+  memberEmails = @('sv.binh@uni.test', 'sv.chi@uni.test')
+} | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri 'http://localhost:3115/courses/INT3110/2026-1/assignments/BTL/groups' `
+  -Headers @{ Authorization = "Bearer $($login.token)" } -ContentType 'application/json' -Body $body
+```
+
+Lệnh trả về `{ "id": <id>, "version": 1 }`; mở `/nhom/<id>` để thử trang nhóm. Nếu cần tạo lại từ đầu, chạy lại seed trên DB sạch.
+
 ## 2. Bảng email dùng thử theo vai trò (`DEV_LOGIN=1`)
 
 Mọi tài khoản dưới đây là dữ liệu hư cấu do `seed.ts` tạo, chỉ đăng nhập được khi biến môi trường `DEV_LOGIN=1`:
 
 | Email | Tên hiển thị | Vai trò | Khoa | Ghi chú nghiệp vụ |
 |---|---|---|---|---|
-| `sv.an@uni.test` | Lê Văn An | Sinh viên | CNTT | Nhóm trưởng nhóm G1 lớp `INT3110` (`2026-1`) |
-| `sv.binh@uni.test` | Đỗ Thị Bình | Sinh viên | CNTT | Thành viên nhóm G1 lớp `INT3110` |
-| `sv.chi@uni.test` | Vũ Minh Chi | Sinh viên | CNTT | Thành viên nhóm G1 lớp `INT3110` |
-| `sv.dung@uni.test` | Hoàng Tiến Dũng | Sinh viên | CNTT | Cùng khoa CNTT nhưng không thuộc nhóm G1 |
+| `sv.an@uni.test` | Lê Văn An | Sinh viên | CNTT | Sinh viên CNTT (trưởng nhóm sau khi được xếp vào nhóm bài BTL) |
+| `sv.binh@uni.test` | Đỗ Thị Bình | Sinh viên | CNTT | Sinh viên CNTT (cùng nhóm với An khi nhóm được tạo) |
+| `sv.chi@uni.test` | Vũ Minh Chi | Sinh viên | CNTT | Sinh viên CNTT (cùng nhóm với An khi nhóm được tạo) |
+| `sv.dung@uni.test` | Hoàng Tiến Dũng | Sinh viên | CNTT | Sinh viên CNTT, không thuộc nhóm |
 | `sv.em@uni.test` | Bùi Khánh Em | Sinh viên | Kinh tế | Sinh viên khoa Kinh tế |
 | `gv.lan@uni.test` | Nguyễn Thị Lan | Giảng viên | CNTT | Giảng viên phụ trách lớp `INT3110` (`2026-1`) |
 | `gv.hung@uni.test` | Phạm Văn Hùng | Giảng viên | Kinh tế | Giảng viên khoa Kinh tế |

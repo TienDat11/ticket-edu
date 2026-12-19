@@ -1,6 +1,6 @@
 # Các Đánh đổi Kỹ thuật trong MVP và Lộ trình Đợt 2
 
-Mọi quyết định kiến trúc trong **TicketFlow Edu** đều tuân theo nguyên tắc *"đo trước, thêm thành phần sau; mỗi thành phần hạ tầng thêm vào là một bề mặt lỗi phải vận hành"*. Tài liệu này ghi lại lý do kỹ thuật đằng sau 5 đánh đổi có chủ đích ở giai đoạn MVP và ngưỡng chuyển đổi cụ thể sang lộ trình Đợt 2.
+Mọi quyết định kiến trúc trong **TicketFlow Edu** đều tuân theo nguyên tắc *"đo trước, thêm thành phần sau; mỗi thành phần hạ tầng thêm vào là một bề mặt lỗi phải vận hành"*. Tài liệu này ghi lại lý do kỹ thuật đằng sau 5 đánh đổi có chủ đích ở giai đoạn MVP, ngưỡng chuyển đổi cụ thể sang lộ trình Đợt 2, và giới hạn phát hiện thông đồng xác nhận chéo ở mục 6.
 
 ---
 
@@ -80,3 +80,33 @@ Toàn bộ 5 nhóm màn hình tiếng Việt của `apps/web` chỉ được ph�
 ### Giới hạn và lộ trình Đợt 2 (B8, B11)
 - **Thu hồi phiên tức thời**: Token không trạng thái không thể thu hồi đơn lẻ trước hạn `8 giờ` nếu không tra bảng phụ (hiện tại nếu tài khoản bị xoá khỏi bảng `users`, `AuthGuard` vẫn chặn được ngay vì luôn đối chiếu `userId` trong DB).
 - **Tích hợp vận hành thực tế tại trường**: Ở **B11**, hệ thống thay luồng `dev-login` bằng **SSO chuẩn của trường** (OIDC / SAML / CAS tuỳ hạ tầng phòng CNTT cấp) và tắt cứng `DEV_LOGIN=0` trên môi trường production; song song với **B8** cho phép nhập danh sách lớp học phần (`enrollments`) và đề bài trực tiếp từ tệp CSV xuất ra từ phần mềm quản lý đào tạo.
+
+---
+
+## 6. Thông đồng xác nhận chéo: hệ thống phát hiện được gì và không được gì
+
+### Câu hỏi bắt buộc (plan P5b, dòng 51)
+
+> Minh chứng có thể bị "làm đẹp": hai bạn thân xác nhận chéo cho nhau, hoặc dồn minh chứng vào đêm cuối. P5b không chống được thông đồng; nó chỉ biến hành vi đáng ngờ thành tín hiệu cho giảng viên. Giảng viên vẫn là người kết luận.
+
+### Hệ thống phát hiện được (tín hiệu, không phải kết luận)
+
+- **Trùng nội dung minh chứng trong cùng nhóm**: `POST /groups/:id/evidence` chuẩn hoá nội dung (hoa/thường, Unicode, khoảng trắng thừa, tham số `utm_*` với `LINK`), băm SHA-256 và ràng buộc `UNIQUE (group_id, content_hash)`. Nộp trùng trả `409 duplicate_evidence` kèm `details: { existingId, authorId }` (tác giả ghi trước), ghi audit `evidence.duplicate_attempt` trong transaction riêng.
+- **Cờ hành vi tính từ dữ liệu** (`apps/api/src/contribution/contribution.ts`), không suy đoán ngoài hệ thống:
+  - Cờ cá nhân: `has_disputes` (có minh chứng bị đồng đội `DISPUTE`), `no_verified_work` (không có việc `DONE` nào được xác minh), `last_minute` (>50% minh chứng của mình ghi trong 24 giờ cuối trước hạn và có ít nhất 2 minh chứng), `thin_evidence` (quá nửa minh chứng không phải buổi họp, dưới 200 ký tự và chưa được `CONFIRM`), `self_sized` (có việc đã được xác minh `size = 3` do chính mình đặt kích thước), `peer_outlier` (`peerFactor < 0.8` hoặc `> 1.2` — hiện bảng `peer_ratings` chưa có endpoint ghi nên cờ này chưa phát sinh ở MVP).
+  - Cờ cấp nhóm: `dominant_member` (nhóm từ 3 người và có người `verifiedShare > 0.6`), `unverified_majority` (chưa quá nửa số việc `DONE` được xác minh).
+- **Không ai tự xác nhận minh chứng của mình**: `POST /evidence/:id/ack` trả `403 own_evidence` nếu người gọi là tác giả; bước tính báo cáo cũng lọc bỏ mọi ack của chính tác giả.
+- **Audit đầy đủ**: mọi ack ghi `evidence.acked` (meta `{ verdict }`) trong cùng transaction; duyệt mục chấm và chốt điểm ghi `assessment.item_decided`/`grade.finalized`.
+- **Hàng chờ ưu tiên chỗ đáng ngờ**: mục có cờ `has_disputes`/`no_verified_work` bị trừ 0.3 độ tin cậy và luôn `needsReview = true`; `GET /review-queue` xếp `needsReview DESC, confidence ASC` để giảng viên xem chỗ rủi ro trước.
+
+### Hệ thống KHÔNG phát hiện được (giới hạn trung thực)
+
+- **Thông đồng**: hai bạn thân xác nhận khống cho nhau (kể cả `CONFIRM` hàng loạt), làm hộ ngoài hệ thống, hoặc thống nhất xoá dấu vết không đi qua hệ thống.
+- **Dồn việc/minh chứng đêm cuối**: chỉ có cờ `last_minute` dựa trên `created_at`; không phân tích thiết bị, IP, hay thời gian gõ.
+- **Nội dung minh chứng không phải bằng chứng thật**: hệ thống tin nội dung đã ghi, chỉ đối chiếu xác nhận chéo và độ dài; không xác minh ai là người thực sự viết.
+- **Trùng lặp giữa các nhóm hoặc giữa các kỳ**: ràng buộc trùng chỉ trong `(group_id, content_hash)`; kiểm tra trùng 5-gram Jaccard với kho bài trong khoa là việc của **B6 (Đợt 2)**, chưa có ở MVP.
+- **Danh tính người ghi**: token HMAC + `dev-login` xác nhận tài khoản đăng nhập, không xác minh danh tính sinh viên thật hay người đang ngồi trước máy.
+
+### Kết luận
+
+P5b **không chống được thông đồng xác nhận chéo**; nó chỉ biến hành vi đáng ngờ thành tín hiệu để giảng viên hỏi lại, đối chiếu với bản nháp AI (đã ẩn danh) và chốt điểm. **Giảng viên là người kết luận** — không có cờ nào tự trừ điểm hay tự kết luận sinh viên gian lận.

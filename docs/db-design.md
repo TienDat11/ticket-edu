@@ -75,14 +75,14 @@ Migration `0001_init` định nghĩa 10 kiểu `ENUM` cấp cơ sở dữ liệu
 
 | Bảng | Khóa chính (PK) | Cột chính & Kiểu dữ liệu | Khóa ngoại (FK) & Ràng buộc duy nhất (`UNIQUE`) |
 | --- | --- | --- | --- |
-| **`groups`** | `id` (`SERIAL`) | `assignment_id INT`, `name VARCHAR(80)`, `topic VARCHAR(300)`, `leader_id INT` *(nullable)*, `status "GroupStatus" DEFAULT 'ACTIVE'`, `version INT DEFAULT 1` | `UNIQUE (assignment_id, name)`; FK `assignment_id → assignments(id) ON DELETE RESTRICT` |
+| **`groups`** | `id` (`SERIAL`) | `assignment_id INT`, `name VARCHAR(80)`, `topic VARCHAR(300)`, `leader_id INT` *(nullable)*, `status "GroupStatus" DEFAULT 'ACTIVE'`, `version INT DEFAULT 1` *(tăng lên 2 khi nhóm chuyển `ACTIVE → SUBMITTED` lúc nộp bài nhóm lần đầu; các lần chuyển `GRADED`/`ARCHIVED` sau đó không tăng; endpoint nhóm hiện không dùng `If-Match`/OCC trên cột này)* | `UNIQUE (assignment_id, name)`; FK `assignment_id → assignments(id) ON DELETE RESTRICT` |
 | **`group_members`** | `(group_id, user_id)` | `group_id INT`, `user_id INT` | FK `group_id → groups(id) ON DELETE RESTRICT` |
 | **`tasks`** | `id` (`SERIAL`) | `group_id INT`, `title VARCHAR(200)`, `description TEXT DEFAULT ''`, `assignee_id INT`, `status "TaskStatus" DEFAULT 'TODO'`, `size SMALLINT DEFAULT 1`, `size_set_by_id INT`, `due_at TIMESTAMP(3)`, `version INT DEFAULT 1`, `created_at`, `updated_at` | FK `group_id → groups(id) ON DELETE RESTRICT` |
 | **`evidence`** | `id` (`SERIAL`) | `group_id INT`, `task_id INT` *(nullable)*, `author_id INT`, `kind "EvidenceKind"`, `body TEXT`, `text_chars INT`, `content_hash CHAR(64)`, `attendee_ids INT[] DEFAULT '{}'`, `created_at TIMESTAMP(3)` | `UNIQUE (group_id, content_hash)`; FK `group_id → groups(id) ON DELETE RESTRICT`; FK `task_id → tasks(id) ON DELETE SET NULL` |
 | **`evidence_acks`** | `(evidence_id, user_id)` | `evidence_id INT`, `user_id INT`, `verdict "AckVerdict"`, `note VARCHAR(500)` *(nullable)*, `created_at TIMESTAMP(3)` | FK `evidence_id → evidence(id) ON DELETE RESTRICT` |
 
 - **Ý nghĩa các cột đặc thù**:
-  - `tasks.size` (`1 | 2 | 3`) và `tasks.size_set_by_id` giúp hàm thuần `contributionReport()` phát hiện cờ `self_sized` (khi hơn một nửa số việc hoàn thành do chính người nhận tự nâng độ lớn `> 1`).
+  - `tasks.size` (`1 | 2 | 3`) và `tasks.size_set_by_id` giúp hàm thuần `contributionReport()` phát hiện cờ `self_sized` (khi thành viên có việc đã được xác minh với `size = 3` mà chính thành viên đó là người đặt `size_set_by_id`).
   - `tasks.version` phục vụ khoá lạc quan `updateMany({ where: { id, version: expected } })`.
   - `evidence.content_hash` (`CHAR(64)`) lưu mã băm SHA-256 của văn bản chuẩn hoá; kết hợp với `UNIQUE (group_id, content_hash)` chặn triệt để việc nộp trùng một minh chứng trong cùng nhóm ngay ở tầng PostgreSQL.
   - Khóa chính kép `(evidence_id, user_id)` trên `evidence_acks` cho phép mỗi đồng đội `upsert` phán quyết của mình mà không bao giờ sinh hai dòng xác nhận trùng cho một minh chứng.
@@ -108,7 +108,8 @@ Migration `0001_init` định nghĩa 10 kiểu `ENUM` cấp cơ sở dữ liệu
 | **`audit_log`** | `id` (`BIGSERIAL`) | `actor_id INT` *(nullable)*, `action VARCHAR(50)`, `entity_type VARCHAR(30)`, `entity_id INT` *(nullable)*, `department_id INT` *(nullable)*, `meta JSONB DEFAULT '{}'`, `created_at TIMESTAMP(3)` | Trigger `audit_log_append_only` cấm `UPDATE`, `DELETE`, `TRUNCATE` |
 
 - **`archive_entries` hoàn toàn không lưu danh tính**: Bảng này chỉ lưu văn bản `text` đã chạy qua `anonymize()`, mã học phần, học kỳ, tiêu đề, mã khoa `department_id` và dải xếp loại `grade_band` (không lưu điểm số cụ thể, không có cột tên hay mã sinh viên). Cột `legacy_key` (ví dụ `"import:101"`) cho phép `seed.ts` nạp idempotent các bài mẫu từ học kỳ trước chưa từng có dòng `submissions`. Cột `unpublished_at` hỗ trợ gỡ mềm tức thời (khi sinh viên rút đồng ý hoặc trưởng khoa/admin gỡ khẩn cấp) đồng thời kích hoạt `archive_signature()` bên `services/ai` tự dựng lại chỉ mục tìm kiếm.
-- **Hai bảng dự phòng mở rộng có sẵn trong schema**: `peer_ratings` (`PK (group_id, round, rater_id, ratee_id)`) lưu điểm đánh giá đồng đội để hàm `contributionReport()` tính `peerFactor` và cờ `peer_outlier`; `idempotency_keys` (`PK (key)`) dự phòng cho cơ chế khoá idempotency theo header ở các tác vụ bất đồng bộ Đợt 2.
+- **`peer_ratings` (`PK (group_id, round, rater_id, ratee_id)`)**: được `ContributionService` (`GET /groups/:id/contribution`) và `AssessmentsService` (dựng báo cáo cho nháp chấm) đọc để hàm `contributionReport()` tính `peerFactor` và cờ `peer_outlier`. Hiện **chưa có endpoint ghi** vào bảng này, nên ở MVP bảng luôn rỗng và `peerFactor = null`/cờ `peer_outlier` chưa phát sinh; phần ghi đánh giá đồng đội dành cho Đợt 2.
+- **`idempotency_keys` (`PK (key)`)**: chưa được dùng ở MVP, dự phòng cho cơ chế khoá idempotency theo header ở các tác vụ bất đồng bộ Đợt 2.
 
 ---
 

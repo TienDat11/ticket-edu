@@ -106,7 +106,7 @@ Trong đó `details` chỉ xuất hiện khi có dữ liệu bổ sung (như `fi
 | `422` | `assignee_not_member` | Người nhận việc phải là thành viên nhóm. | Giao task cho `userId` không nằm trong `group_members` của nhóm. |
 | `422` | `task_not_in_group` | Việc này không thuộc nhóm đã chọn. | Gắn minh chứng vào `taskId` không thuộc `groupId` hiện tại. |
 | `428` | `precondition_required` | Thiếu phiên bản dữ liệu (header If-Match). | Gọi `PATCH /tasks/:id` hoặc nộp lại bài mà không gửi header `If-Match`. |
-| `429` | `rate_limited` | Bạn thao tác quá nhanh, thử lại sau ít giây. | Vượt ngưỡng giới hạn tần suất yêu cầu. |
+| `429` | `rate_limited` | Bạn thao tác quá nhanh, thử lại sau ít giây. | Mã dự phòng trong bảng lỗi; MVP chưa có bộ giới hạn tần suất nên hiện chưa phát sinh (Đợt 2). |
 | `500` | `internal_error` | Có lỗi phía máy chủ. Thử lại sau. | Lỗi không mong đợi hoặc dữ liệu JSON rubric trong DB bị hỏng. |
 | `503` | `service_unavailable` | Máy chủ tạm thời không phục vụ được. Thử lại sau. | Mất kết nối PostgreSQL, `services/ai` không phản hồi/timeout/trả schema lạ, hoặc Ollama lỗi (`details: { service }`). |
 
