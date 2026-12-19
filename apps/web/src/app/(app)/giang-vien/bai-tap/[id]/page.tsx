@@ -13,7 +13,7 @@ import { ApiError } from '@/lib/api-client';
 import { ASSIGNMENT_KIND_LABEL, SUBMISSION_STATUS_LABEL, labelOf } from '@/lib/constants';
 import { formatDateTime } from '@/lib/format';
 import { authedFetch, requireRole } from '@/lib/session';
-import { Alert, EmptyState, StatusBadge } from '@/ui';
+import { Alert, Card, EmptyState, PageHeader, Stat, StatusBadge, type BadgeTone } from '@/ui';
 
 async function fetchLatestAssessment(submissionId: number): Promise<LatestAssessment | null> {
   try {
@@ -70,12 +70,23 @@ function pickPrimarySubmissionId(submissions: readonly TeacherSubmissionItem[]):
   return submissions.at(0)?.id ?? null;
 }
 
+function statusTone(status: TeacherSubmissionItem['status']): BadgeTone {
+  if (status === 'GRADED' || status === 'ARCHIVED') {
+    return 'success';
+  }
+  return 'info';
+}
+
 function AuthorCell({ item }: { item: TeacherSubmissionItem }) {
   const label = item.authorName ?? `Bài nộp #${item.id}`;
   if (item.groupId !== null) {
-    return <Link href={`/nhom/${item.groupId}`}>Nhóm {label}</Link>;
+    return (
+      <Link href={`/nhom/${item.groupId}`} className="cellTitle">
+        Nhóm {label}
+      </Link>
+    );
   }
-  return <span>{label}</span>;
+  return <span className="cellTitle">{label}</span>;
 }
 
 export default async function TeacherAssignmentSubmissionsPage({
@@ -97,54 +108,64 @@ export default async function TeacherAssignmentSubmissionsPage({
   const loaded = await loadAssignmentSubmissions(assignmentId);
   if (!loaded.ok) {
     return (
-      <section className="stack">
+      <div className="pageStack">
         <Alert tone="error">{loaded.message}</Alert>
-        <Link href="/giang-vien" className="actionLink">
-          Về danh sách lớp
-        </Link>
-      </section>
-    );
-  }
-
-  const { assignment, submissions, assessments } = loaded;
-  const primaryId = pickPrimarySubmissionId(submissions);
-
-  return (
-    <div className="stack">
-      <div className="card">
-        <div className="rowBetween">
-          <div>
-            <h1>
-              {assignment.code} — {assignment.title}
-            </h1>
-            <p className="muted">
-              {assignment.course.code} ({assignment.course.term}) ·{' '}
-              {labelOf(ASSIGNMENT_KIND_LABEL, assignment.kind)} · Hạn nộp:{' '}
-              {formatDateTime(assignment.dueAt)}
-            </p>
-          </div>
+        <div className="inlineActions">
           <Link href="/giang-vien" className="actionLink">
             Về danh sách lớp
           </Link>
         </div>
       </div>
+    );
+  }
+
+  const { assignment, submissions, assessments } = loaded;
+  const primaryId = pickPrimarySubmissionId(submissions);
+  const lateCount = submissions.filter((item) => item.late).length;
+  const gradedCount = submissions.filter((item) => item.status !== 'SUBMITTED').length;
+
+  return (
+    <div className="pageStack">
+      <PageHeader
+        title={`${assignment.code} — ${assignment.title}`}
+        lede={`${assignment.course.code} (${assignment.course.term}) · ${labelOf(ASSIGNMENT_KIND_LABEL, assignment.kind)} · Hạn nộp: ${formatDateTime(assignment.dueAt)}`}
+        meta={
+          submissions.length > 0 ? (
+            <>
+              <Stat label="Bài nộp" value={submissions.length} />
+              <Stat label="Chờ chấm" value={submissions.length - gradedCount} tone="accent" />
+              <Stat label="Đã chấm" value={gradedCount} tone="success" />
+              <Stat
+                label="Nộp muộn"
+                value={lateCount}
+                tone={lateCount > 0 ? 'danger' : 'neutral'}
+              />
+            </>
+          ) : undefined
+        }
+        actions={
+          <Link href="/giang-vien" className="actionLink">
+            Về danh sách lớp
+          </Link>
+        }
+      />
 
       {submissions.length === 0 ? (
-        <div className="card">
+        <Card>
           <EmptyState title="Chưa có bài nộp nào cho bài tập này." />
-        </div>
+        </Card>
       ) : (
-        <div className="card">
+        <Card title="Bài nộp của sinh viên">
           <div className="tableWrap">
-            <table className="dataTable">
+            <table className="dataTable dataTableDense">
               <thead>
                 <tr>
-                  <th>Tác giả / Nhóm</th>
-                  <th>Thời điểm nộp</th>
-                  <th>Nộp muộn</th>
-                  <th>Trạng thái</th>
-                  <th>Chấm bài</th>
-                  <th>Kho bài</th>
+                  <th scope="col">Tác giả / Nhóm</th>
+                  <th scope="col">Thời điểm nộp</th>
+                  <th scope="col">Nộp muộn</th>
+                  <th scope="col">Trạng thái</th>
+                  <th scope="col">Chấm bài</th>
+                  <th scope="col">Kho bài</th>
                 </tr>
               </thead>
               <tbody>
@@ -153,10 +174,10 @@ export default async function TeacherAssignmentSubmissionsPage({
                     <td>
                       <AuthorCell item={item} />
                     </td>
-                    <td>{formatDateTime(item.submittedAt)}</td>
+                    <td className="cellNumber">{formatDateTime(item.submittedAt)}</td>
                     <td>
                       {item.late ? (
-                        <StatusBadge label="Nộp muộn" color="var(--danger)" />
+                        <StatusBadge label="Nộp muộn" tone="error" />
                       ) : (
                         <span className="muted">Đúng hạn</span>
                       )}
@@ -164,7 +185,7 @@ export default async function TeacherAssignmentSubmissionsPage({
                     <td>
                       <StatusBadge
                         label={labelOf(SUBMISSION_STATUS_LABEL, item.status)}
-                        color="var(--accent)"
+                        tone={statusTone(item.status)}
                       />
                     </td>
                     <td>
@@ -188,7 +209,7 @@ export default async function TeacherAssignmentSubmissionsPage({
               </tbody>
             </table>
           </div>
-        </div>
+        </Card>
       )}
     </div>
   );

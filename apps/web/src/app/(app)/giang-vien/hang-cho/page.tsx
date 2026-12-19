@@ -4,14 +4,14 @@ import { Forbidden } from '@/components/Forbidden';
 import { REVIEW_REASON_LABEL, labelOf } from '@/lib/constants';
 import { formatNumber } from '@/lib/format';
 import { authedFetch, requireRole } from '@/lib/session';
-import { EmptyState, StatusBadge } from '@/ui';
+import { Card, EmptyState, PageHeader, Stat, StatusBadge } from '@/ui';
 
 function ReasonList({ reasons }: { reasons: readonly string[] }) {
   if (reasons.length === 0) {
     return <span className="muted">Chờ giảng viên xác nhận</span>;
   }
   return (
-    <ul>
+    <ul className="reasonList">
       {reasons.map((reason) => (
         <li key={reason}>{labelOf(REVIEW_REASON_LABEL, reason)}</li>
       ))}
@@ -26,12 +26,28 @@ export default async function TeacherReviewQueuePage() {
   }
 
   const queue = await authedFetch<ReviewQueueItem[]>('/review-queue');
+  const needsReviewCount = queue.filter((item) => item.needsReview).length;
 
   return (
-    <div className="stack">
-      <h1>Hàng chờ chấm</h1>
+    <div className="pageStack">
+      <PageHeader
+        title="Hàng chờ chấm"
+        lede="Những mục chấm nháp cần bạn xem kỹ trước khi chốt điểm, xếp theo mức độ ưu tiên."
+        meta={
+          queue.length > 0 ? (
+            <>
+              <Stat label="Mục chờ duyệt" value={queue.length} />
+              <Stat
+                label="Cần xem kỹ"
+                value={needsReviewCount}
+                tone={needsReviewCount > 0 ? 'danger' : 'neutral'}
+              />
+            </>
+          ) : undefined
+        }
+      />
       {queue.length === 0 ? (
-        <div className="card">
+        <Card>
           <EmptyState
             title="Không còn mục nào chờ bạn duyệt."
             action={
@@ -40,42 +56,42 @@ export default async function TeacherReviewQueuePage() {
               </Link>
             }
           />
-        </div>
+        </Card>
       ) : (
-        <div className="card">
+        <Card>
           <div className="tableWrap">
             <table className="dataTable">
               <thead>
                 <tr>
-                  <th>Bài</th>
-                  <th>Tiêu chí</th>
-                  <th>Người / Phạm vi</th>
-                  <th>Độ tin cậy</th>
-                  <th>Lý do</th>
-                  <th>Thao tác</th>
+                  <th scope="col">Bài</th>
+                  <th scope="col">Tiêu chí</th>
+                  <th scope="col">Người / Phạm vi</th>
+                  <th scope="col">Độ tin cậy</th>
+                  <th scope="col">Lý do</th>
+                  <th scope="col">Thao tác</th>
                 </tr>
               </thead>
               <tbody>
                 {queue.map((item, idx) => (
                   <tr key={item.id}>
                     <td>
-                      <div>
-                        <strong>{item.assignment.code}</strong> — {item.assignment.title}
-                      </div>
-                      <div className="muted">
+                      <span className="cellTitle">
+                        {item.assignment.code} — {item.assignment.title}
+                      </span>
+                      <span className="cellSub">
                         {item.course.code} · Bài nộp #{item.submissionId}
-                      </div>
+                      </span>
                     </td>
                     <td>
-                      <div>{item.title}</div>
-                      {item.needsReview && <StatusBadge label="Cần xem kỹ" color="var(--danger)" />}
+                      <span className="cellTitle">{item.title}</span>
+                      {item.needsReview && <StatusBadge label="Cần xem kỹ" tone="error" />}
                     </td>
                     <td>{item.memberName ?? 'Cả nhóm'}</td>
-                    <td>{formatNumber(item.confidence, 2)}</td>
+                    <td className="cellNumber">{formatNumber(item.confidence, 2)}</td>
                     <td>
                       <ReasonList reasons={item.reasons} />
                     </td>
-                    <td>
+                    <td className="cellAction">
                       <Link
                         href={`/giang-vien/cham/${item.assessmentId}`}
                         className={idx === 0 ? 'actionLink actionLinkPrimary' : 'actionLink'}
@@ -88,7 +104,7 @@ export default async function TeacherReviewQueuePage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </Card>
       )}
     </div>
   );

@@ -70,19 +70,15 @@ function AddEvidenceForm({
   const bannerMessage = dupMessage ?? state.message;
 
   return (
-    <form action={formAction} className="card">
-      <h3>Thêm minh chứng</h3>
+    <form action={formAction} className="subCard">
+      <h3 className="subCardTitle">Thêm minh chứng</h3>
       <input type="hidden" name="groupId" value={String(groupId)} />
       {bannerMessage !== null && (
         <Alert tone={state.ok ? 'success' : 'error'}>{bannerMessage}</Alert>
       )}
-      <div className="rowBetween">
-        <div style={{ flex: '1 1 200px' }}>
-          <Select label="Loại minh chứng" name="kind" options={KIND_OPTIONS} defaultValue="NOTE" />
-        </div>
-        <div style={{ flex: '1 1 240px' }}>
-          <Select label="Việc liên quan" name="taskId" options={taskOptions} defaultValue="" />
-        </div>
+      <div className="formGrid">
+        <Select label="Loại minh chứng" name="kind" options={KIND_OPTIONS} defaultValue="NOTE" />
+        <Select label="Việc liên quan" name="taskId" options={taskOptions} defaultValue="" />
       </div>
       <TextArea
         label="Nội dung minh chứng"
@@ -91,9 +87,11 @@ function AddEvidenceForm({
         required
         error={state.fields.body}
       />
-      <Button type="submit" variant="primary" busy={pending} busyLabel="Đang lưu…">
-        Thêm minh chứng
-      </Button>
+      <div className="formFoot">
+        <Button type="submit" variant="primary" busy={pending} busyLabel="Đang lưu…">
+          Thêm minh chứng
+        </Button>
+      </div>
     </form>
   );
 }
@@ -118,7 +116,7 @@ function EvidenceAckControls({ groupId, evidenceId }: { groupId: number; evidenc
   const errMsg = confirmState.message ?? disputeState.message;
 
   return (
-    <div className="stack">
+    <div className="ackBlock">
       {errMsg !== null && <Alert tone="error">{errMsg}</Alert>}
       <div className="inlineActions">
         <form action={confirmAction}>
@@ -140,14 +138,16 @@ function EvidenceAckControls({ groupId, evidenceId }: { groupId: number; evidenc
         </Button>
       </div>
       {disputing && (
-        <form action={disputeAction} onSubmit={handleDisputeSubmit}>
+        <form action={disputeAction} onSubmit={handleDisputeSubmit} className="formStack">
           <input type="hidden" name="groupId" value={String(groupId)} />
           <input type="hidden" name="evidenceId" value={String(evidenceId)} />
           <input type="hidden" name="verdict" value="DISPUTE" />
           <Field label="Lý do phản đối" name="note" required maxLength={500} />
-          <Button type="submit" variant="danger" busy={disputePending}>
-            Gửi phản đối
-          </Button>
+          <div className="formFoot">
+            <Button type="submit" variant="danger" busy={disputePending}>
+              Gửi phản đối
+            </Button>
+          </div>
         </form>
       )}
     </div>
@@ -170,22 +170,27 @@ function EvidenceRow({
   const linkedTask = item.taskId === null ? null : tasks.find((t) => t.id === item.taskId);
   return (
     <article className="card">
-      <div className="rowBetween">
-        <div className="inlineActions">
-          <StatusBadge label={EVIDENCE_KIND_LABEL[item.kind]} color="var(--accent)" />
-          <strong>{memberNameOf(members, item.authorId)}</strong>
-          <span className="muted">{formatDateTime(item.createdAt)}</span>
+      <div className="cardHead">
+        <div className="cardHeadText">
+          <div className="inlineActions">
+            <StatusBadge label={EVIDENCE_KIND_LABEL[item.kind]} tone="info" />
+            <strong>{memberNameOf(members, item.authorId)}</strong>
+            <span className="muted">{formatDateTime(item.createdAt)}</span>
+          </div>
+          {linkedTask && <p className="cardLede">Việc: {linkedTask.title}</p>}
         </div>
-        {linkedTask && <span className="muted">Việc: {linkedTask.title}</span>}
       </div>
-      <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{item.body}</p>
+      <p className="prose">{item.body}</p>
       {item.acks.length > 0 && (
-        <ul className="muted">
+        <ul className="ackList">
           {item.acks.map((ack) => (
             <li key={ack.userId}>
-              {memberNameOf(members, ack.userId)}:{' '}
-              <strong>{ack.verdict === 'CONFIRM' ? 'Đã xác nhận' : 'Phản đối'}</strong>
-              {ack.note ? ` — ${ack.note}` : ''}
+              <span className="ackName">{memberNameOf(members, ack.userId)}</span>
+              <StatusBadge
+                label={ack.verdict === 'CONFIRM' ? 'Đã xác nhận' : 'Phản đối'}
+                tone={ack.verdict === 'CONFIRM' ? 'success' : 'error'}
+              />
+              {ack.note ? <span className="muted"> — {ack.note}</span> : null}
             </li>
           ))}
         </ul>
@@ -217,8 +222,15 @@ export function EvidenceSection({
   initialDuplicateMessage,
 }: SectionProps) {
   return (
-    <section className="stack" aria-label="Minh chứng nhóm">
-      <h2>Minh chứng ({evidenceList.length})</h2>
+    <section className="sectionBlock" aria-label="Minh chứng nhóm">
+      <div className="sectionHead">
+        <div className="sectionHeadText">
+          <h2>Minh chứng ({evidenceList.length})</h2>
+          <p className="sectionLede">
+            Kết quả làm việc và biên bản họp để bạn cùng nhóm xác nhận chéo.
+          </p>
+        </div>
+      </div>
       {initialDuplicateMessage !== null && <Alert tone="error">{initialDuplicateMessage}</Alert>}
       {canCreateEvidence && (
         <AddEvidenceForm
@@ -233,16 +245,18 @@ export function EvidenceSection({
           <EmptyState title="Nhóm chưa ghi minh chứng nào. Hãy ghi lại kết quả làm việc hoặc biên bản họp để bạn cùng nhóm xác nhận." />
         </div>
       ) : (
-        evidenceList.map((item) => (
-          <EvidenceRow
-            key={item.id}
-            item={item}
-            groupId={groupId}
-            members={members}
-            tasks={tasks}
-            canAck={canAckOthers && item.authorId !== currentUserId}
-          />
-        ))
+        <div className="stack">
+          {evidenceList.map((item) => (
+            <EvidenceRow
+              key={item.id}
+              item={item}
+              groupId={groupId}
+              members={members}
+              tasks={tasks}
+              canAck={canAckOthers && item.authorId !== currentUserId}
+            />
+          ))}
+        </div>
       )}
     </section>
   );

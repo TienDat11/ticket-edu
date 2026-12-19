@@ -18,12 +18,12 @@ function ItemHeader({ item }: { item: AssessmentItemView }) {
   const targetLabel = item.member !== null ? item.member.name : 'Tiêu chí chung cả nhóm';
 
   return (
-    <div className="rowBetween">
-      <div>
-        <h3>
+    <div className="cardHead">
+      <div className="cardHeadText">
+        <h3 className="cardTitle">
           {item.title} — {targetLabel}
         </h3>
-        <p className="muted">
+        <p className="cardLede">
           Điểm nháp: <strong>{suggestedText}</strong> · Độ tin cậy:{' '}
           {formatNumber(item.confidence, 2)}
           {finalText !== null && (
@@ -36,7 +36,7 @@ function ItemHeader({ item }: { item: AssessmentItemView }) {
       </div>
       <StatusBadge
         label={labelOf(ITEM_DECISION_LABEL, item.decision)}
-        color={item.decision === 'PENDING' ? 'var(--danger)' : 'var(--success)'}
+        tone={item.decision === 'PENDING' ? 'error' : 'success'}
       />
     </div>
   );
@@ -47,16 +47,14 @@ function ItemMeta({ item }: { item: AssessmentItemView }) {
   return (
     <div className="stack">
       <ItemHeader item={item} />
-      {item.rationale !== '' && (
-        <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{item.rationale}</p>
-      )}
+      {item.rationale !== '' && <p className="prose">{item.rationale}</p>}
       {item.citations.length > 0 && (
-        <div className="muted">
+        <p className="muted">
           Trích dẫn: {item.citations.map((citation) => formatCitationLabel(citation)).join('; ')}
-        </div>
+        </p>
       )}
       {item.reasons.length > 0 && (
-        <ul className="muted">
+        <ul className="reasonList">
           {item.reasons.map((reason) => (
             <li key={reason}>{labelOf(REVIEW_REASON_LABEL, reason)}</li>
           ))}
@@ -85,24 +83,26 @@ function PointsEditorForm({
   const initialPoints = item.finalPoints ?? item.suggestedPoints ?? 0;
 
   return (
-    <form action={formAction} className="stack">
+    <form action={formAction} className="formStack editorPanel">
       <input type="hidden" name="assessmentId" value={String(assessmentId)} />
       <input type="hidden" name="itemId" value={String(item.id)} />
       <input type="hidden" name="decision" value={mode} />
       {state.message !== null && (
         <Alert tone={state.ok ? 'success' : 'error'}>{state.message}</Alert>
       )}
-      <Field
-        label={`Điểm (thang ${formatPoints(item.maxPoints, item.maxPoints)})`}
-        name="finalPoints"
-        type="number"
-        min={0}
-        max={item.maxPoints}
-        step="0.25"
-        defaultValue={String(initialPoints)}
-        required
-        error={state.fields.finalPoints}
-      />
+      <div className="formGrid">
+        <Field
+          label={`Điểm (thang ${formatPoints(item.maxPoints, item.maxPoints)})`}
+          name="finalPoints"
+          type="number"
+          min={0}
+          max={item.maxPoints}
+          step="0.25"
+          defaultValue={String(initialPoints)}
+          required
+          error={state.fields.finalPoints}
+        />
+      </div>
       <TextArea
         label="Ghi chú của giảng viên"
         name="teacherNote"
@@ -110,7 +110,7 @@ function PointsEditorForm({
         defaultValue={item.teacherNote ?? ''}
         error={state.fields.teacherNote}
       />
-      <div className="inlineActions">
+      <div className="formFoot">
         <Button type="submit" variant="secondary" busy={pending} busyLabel="Đang lưu…">
           Lưu điểm
         </Button>
@@ -138,55 +138,57 @@ export function AssessmentItemCard({
   const [editMode, setEditMode] = useState<'EDITED' | 'MANUAL' | null>(null);
 
   return (
-    <article className="card stack">
-      <ItemMeta item={item} />
-      {!isFinalized && (
-        <div className="stack">
-          {acceptState.message !== null && (
-            <Alert tone={acceptState.ok ? 'success' : 'error'}>{acceptState.message}</Alert>
-          )}
-          <div className="inlineActions">
-            {item.suggestedPoints !== null && (
-              <form action={acceptAction}>
-                <input type="hidden" name="assessmentId" value={String(assessmentId)} />
-                <input type="hidden" name="itemId" value={String(item.id)} />
-                <input type="hidden" name="decision" value="ACCEPTED" />
-                <Button type="submit" variant="secondary" busy={acceptPending}>
-                  Giữ điểm nháp
-                </Button>
-              </form>
+    <article className="card">
+      <div className="stack">
+        <ItemMeta item={item} />
+        {!isFinalized && (
+          <div className="stack">
+            {acceptState.message !== null && (
+              <Alert tone={acceptState.ok ? 'success' : 'error'}>{acceptState.message}</Alert>
             )}
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                setEditMode((cur) => (cur === 'EDITED' ? null : 'EDITED'));
-              }}
-            >
-              Sửa điểm
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                setEditMode((cur) => (cur === 'MANUAL' ? null : 'MANUAL'));
-              }}
-            >
-              Chấm tay
-            </Button>
+            <div className="inlineActions">
+              {item.suggestedPoints !== null && (
+                <form action={acceptAction}>
+                  <input type="hidden" name="assessmentId" value={String(assessmentId)} />
+                  <input type="hidden" name="itemId" value={String(item.id)} />
+                  <input type="hidden" name="decision" value="ACCEPTED" />
+                  <Button type="submit" variant="secondary" busy={acceptPending}>
+                    Giữ điểm nháp
+                  </Button>
+                </form>
+              )}
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setEditMode((cur) => (cur === 'EDITED' ? null : 'EDITED'));
+                }}
+              >
+                Sửa điểm
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setEditMode((cur) => (cur === 'MANUAL' ? null : 'MANUAL'));
+                }}
+              >
+                Chấm tay
+              </Button>
+            </div>
+            {editMode !== null && (
+              <PointsEditorForm
+                assessmentId={assessmentId}
+                item={item}
+                mode={editMode}
+                onCancel={() => {
+                  setEditMode(null);
+                }}
+              />
+            )}
           </div>
-          {editMode !== null && (
-            <PointsEditorForm
-              assessmentId={assessmentId}
-              item={item}
-              mode={editMode}
-              onCancel={() => {
-                setEditMode(null);
-              }}
-            />
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </article>
   );
 }

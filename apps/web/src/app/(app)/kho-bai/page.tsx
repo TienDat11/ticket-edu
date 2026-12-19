@@ -2,7 +2,7 @@ import { Forbidden } from '@/components/Forbidden';
 import { ApiError } from '@/lib/api-client';
 import { GRADE_BAND_LABEL, labelOf } from '@/lib/constants';
 import { authedFetch, requireRole } from '@/lib/session';
-import { Alert, Button, EmptyState, Field, StatusBadge } from '@/ui';
+import { Alert, Button, Card, EmptyState, Field, PageHeader, StatusBadge } from '@/ui';
 
 type ArchiveSearchHit = {
   archive_id: number;
@@ -78,9 +78,9 @@ function SearchHitList({
 }) {
   if (hits.length === 0) {
     return (
-      <div className="card">
+      <Card>
         <EmptyState title="Không có bài nào khớp trong khoa của bạn." />
-      </div>
+      </Card>
     );
   }
 
@@ -89,14 +89,16 @@ function SearchHitList({
       {hits.map((hit) => {
         const bandKey = bands.get(hit.archive_id);
         return (
-          <article key={hit.chunk_id} className="card stack">
-            <div className="rowBetween">
-              <h2>{hit.title}</h2>
+          <article key={hit.chunk_id} className="card">
+            <div className="cardHead">
+              <div className="cardHeadText">
+                <h2 className="cardTitle">{hit.title}</h2>
+              </div>
               <div className="inlineActions">
-                <StatusBadge label={`${hit.course_code} · ${hit.term}`} color="var(--accent)" />
+                <StatusBadge label={`${hit.course_code} · ${hit.term}`} tone="info" />
                 <StatusBadge
                   label={formatGradeBand(bandKey)}
-                  color={bandKey !== undefined ? 'var(--success)' : 'var(--text-muted)'}
+                  tone={bandKey !== undefined ? 'success' : 'neutral'}
                 />
               </div>
             </div>
@@ -126,29 +128,28 @@ export default async function ArchiveSearchPage({
       : [null, new Map<number, string>()];
 
   return (
-    <section className="stack">
-      <div className="card stack">
-        <div>
-          <h1>Kho bài khoá trước</h1>
-          <p className="muted">
-            Tra cứu tài liệu ẩn danh trong phạm vi khoa của bạn để đối chiếu đề tài qua các khoá.
-          </p>
-        </div>
-        <form method="GET" action="/kho-bai" className="stack">
+    <div className="pageStack">
+      <PageHeader
+        title="Kho bài khoá trước"
+        lede="Tra cứu tài liệu ẩn danh trong phạm vi khoa của bạn để đối chiếu đề tài qua các khoá."
+      />
+
+      <Card>
+        <form method="GET" action="/kho-bai" className="formStack">
           <Field
             label="Từ khoá hoặc chủ đề cần tìm"
             name="q"
             defaultValue={query}
             placeholder="Ví dụ: hệ thống mượn trả sách, dự báo nhu cầu..."
           />
-          <div className="rowBetween">
+          <div className="formFoot">
             <Button type="submit" variant="primary">
               Tìm
             </Button>
             <small className="muted">Lần tìm này được ghi nhật ký</small>
           </div>
         </form>
-      </div>
+      </Card>
 
       {searchResult !== null && !searchResult.ok && (
         <Alert tone="error">{searchResult.message}</Alert>
@@ -157,6 +158,6 @@ export default async function ArchiveSearchPage({
       {searchResult !== null && searchResult.ok && (
         <SearchHitList hits={searchResult.hits} bands={bands} />
       )}
-    </section>
+    </div>
   );
 }

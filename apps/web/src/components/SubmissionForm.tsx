@@ -25,9 +25,11 @@ export function SubmissionForm({ assignmentId, initialText, initialVersion }: Pr
 
   const activeVersion = state.version ?? initialVersion;
   const buttonLabel = activeVersion === null ? 'Nộp bài' : 'Nộp lại';
+  const remaining = Math.max(0, MIN_SUBMISSION_CHARS - text.length);
+  const progress = Math.min(100, (text.length / MIN_SUBMISSION_CHARS) * 100);
 
   return (
-    <form action={formAction} className="stack">
+    <form action={formAction} className="formStack">
       <input type="hidden" name="assignmentId" value={String(assignmentId)} />
       <input
         type="hidden"
@@ -37,18 +39,36 @@ export function SubmissionForm({ assignmentId, initialText, initialVersion }: Pr
       <TextArea
         label="Bài làm"
         name="text"
-        rows={8}
+        rows={10}
         value={text}
         onChange={(e) => {
           setText(e.target.value);
         }}
         error={state.fields.text}
       />
-      <p className="muted">{`Đã viết ${text.length}/${MIN_SUBMISSION_CHARS} ký tự tối thiểu`}</p>
+      <div className="charMeter">
+        <div
+          className="charTrack"
+          role="progressbar"
+          aria-label="Số ký tự đã viết"
+          aria-valuemin={0}
+          aria-valuemax={MIN_SUBMISSION_CHARS}
+          aria-valuenow={Math.min(text.length, MIN_SUBMISSION_CHARS)}
+        >
+          <span
+            className="charFill"
+            data-complete={progress >= 100 ? 'true' : 'false'}
+            style={{ transform: `scaleX(${progress / 100})` }}
+          />
+        </div>
+        <p className={remaining === 0 ? 'charNote charNoteDone' : 'charNote'}>
+          {`Đã viết ${text.length}/${MIN_SUBMISSION_CHARS} ký tự tối thiểu`}
+        </p>
+      </div>
       {state.message !== null && (
         <Alert tone={state.ok ? 'success' : 'error'}>{state.message}</Alert>
       )}
-      <div className="inlineActions">
+      <div className="formFoot">
         {state.conflict ? (
           <Button
             type="button"

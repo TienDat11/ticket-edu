@@ -4,7 +4,7 @@ import { ApiError } from '@/lib/api-client';
 import { AUDIT_ACTION_LABEL, labelOf } from '@/lib/constants';
 import { formatDateTime } from '@/lib/format';
 import { authedFetch, requireRole } from '@/lib/session';
-import { Alert, EmptyState } from '@/ui';
+import { Alert, Card, EmptyState, PageHeader } from '@/ui';
 
 type AuditRow = {
   id: string;
@@ -64,29 +64,27 @@ export default async function AuditLogPage({
 
   if (!loaded.ok) {
     return (
-      <section className="stack">
+      <div className="pageStack">
         <Alert tone="error">{loaded.message}</Alert>
-      </section>
+      </div>
     );
   }
 
   const { items, nextCursor } = loaded.page;
 
   return (
-    <section className="stack">
-      <div className="card">
-        <h1>Nhật ký thao tác</h1>
-        <p className="muted">
-          Mọi thao tác nghiệp vụ và tra cứu kho bài đều được ghi bất biến theo thứ tự thời gian.
-        </p>
-      </div>
+    <div className="pageStack">
+      <PageHeader
+        title="Nhật ký thao tác"
+        lede="Mọi thao tác nghiệp vụ và tra cứu kho bài đều được ghi bất biến theo thứ tự thời gian."
+      />
 
       {items.length === 0 ? (
-        <div className="card">
+        <Card>
           <EmptyState title="Chưa có thao tác nào." />
-        </div>
+        </Card>
       ) : (
-        <div className="card stack">
+        <Card>
           <div className="tableWrap">
             <table className="dataTable">
               <thead>
@@ -100,12 +98,12 @@ export default async function AuditLogPage({
               <tbody>
                 {items.map((row) => (
                   <tr key={row.id}>
-                    <td>{formatDateTime(row.createdAt)}</td>
+                    <td className="cellNumber">{formatDateTime(row.createdAt)}</td>
                     <td>
                       {row.actorName ?? (row.actorId !== null ? `#${row.actorId}` : 'Hệ thống')}
                     </td>
                     <td>
-                      <strong>{labelOf(AUDIT_ACTION_LABEL, row.action)}</strong>
+                      <span className="cellTitle">{labelOf(AUDIT_ACTION_LABEL, row.action)}</span>
                     </td>
                     <td>{formatTarget(row)}</td>
                   </tr>
@@ -115,7 +113,7 @@ export default async function AuditLogPage({
           </div>
 
           {nextCursor !== null && (
-            <div>
+            <div className="cardFoot">
               <Link
                 href={`/nhat-ky?cursor=${encodeURIComponent(nextCursor)}`}
                 className="actionLink actionLinkPrimary"
@@ -124,8 +122,8 @@ export default async function AuditLogPage({
               </Link>
             </div>
           )}
-        </div>
+        </Card>
       )}
-    </section>
+    </div>
   );
 }

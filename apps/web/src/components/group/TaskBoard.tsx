@@ -35,12 +35,19 @@ function TaskCard({ task, members, canEdit, canAssign }: CardProps) {
 
   return (
     <article className="taskCard">
-      <strong>{task.title}</strong>
-      <p className="muted">
-        Người nhận: {memberNameOf(members, task.assigneeId)} · Độ lớn: {formatNumber(task.size)}
-      </p>
+      <h4 className="taskTitle">{task.title}</h4>
+      <dl className="taskFacts">
+        <div>
+          <dt>Người nhận</dt>
+          <dd>{memberNameOf(members, task.assigneeId)}</dd>
+        </div>
+        <div>
+          <dt>Độ lớn</dt>
+          <dd>{formatNumber(task.size)}</dd>
+        </div>
+      </dl>
       {canEdit && (
-        <form action={formAction}>
+        <form action={formAction} className="taskForm">
           <input type="hidden" name="groupId" value={String(task.groupId)} />
           <input type="hidden" name="taskId" value={String(task.id)} />
           <input type="hidden" name="version" value={String(task.version)} />
@@ -91,24 +98,27 @@ export function TaskBoard({
         return (
           <section key={status} aria-label={label} className="boardColumn">
             <h3>
-              {label} ({formatNumber(inColumn.length)})
+              <span>{label}</span>
+              <span className="boardCount">{formatNumber(inColumn.length)}</span>
             </h3>
             {inColumn.length === 0 ? (
-              <p className="muted">Chưa có việc ở cột này.</p>
+              <p className="boardEmpty">Chưa có việc ở cột này.</p>
             ) : (
-              inColumn.map((task) => {
-                const canEdit =
-                  !isLocked && (isLeaderOrTeacher || task.assigneeId === currentUserId);
-                return (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    members={members}
-                    canEdit={canEdit}
-                    canAssign={!isLocked && isLeaderOrTeacher}
-                  />
-                );
-              })
+              <div className="boardCards">
+                {inColumn.map((task) => {
+                  const canEdit =
+                    !isLocked && (isLeaderOrTeacher || task.assigneeId === currentUserId);
+                  return (
+                    <TaskCard
+                      key={task.id}
+                      task={task}
+                      members={members}
+                      canEdit={canEdit}
+                      canAssign={!isLocked && isLeaderOrTeacher}
+                    />
+                  );
+                })}
+              </div>
             )}
           </section>
         );

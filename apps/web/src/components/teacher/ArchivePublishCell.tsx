@@ -71,7 +71,7 @@ function PublishPreviewBox({
         </form>
       )}
       {!publishState.ok && (
-        <form action={publishAction} className="stack">
+        <form action={publishAction} className="formStack">
           <input type="hidden" name="assignmentId" value={String(assignmentId)} />
           <input type="hidden" name="submissionId" value={String(submissionId)} />
           <input type="hidden" name="previewSha256" value={preview.previewSha256} />
@@ -84,7 +84,7 @@ function PublishPreviewBox({
               setGradeBand(e.target.value);
             }}
           />
-          <div>
+          <div className="formFoot">
             <Button
               type="submit"
               variant="secondary"

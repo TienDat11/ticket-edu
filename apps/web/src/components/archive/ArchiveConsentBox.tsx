@@ -54,7 +54,7 @@ export function ArchiveConsentBox({
   }
 
   return (
-    <div className="stack">
+    <div className="consentBlock">
       {state.message !== null && (
         <Alert tone={state.ok ? 'success' : 'error'}>{state.message}</Alert>
       )}

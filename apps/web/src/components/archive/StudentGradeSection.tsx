@@ -1,5 +1,6 @@
 import { ArchiveConsentBox } from '@/components/archive/ArchiveConsentBox';
 import { formatPoints } from '@/lib/format';
+import { Card, Stat, StatusBadge } from '@/ui';
 
 export type StudentGradeItem = {
   criterionKey: string;
@@ -54,43 +55,51 @@ export function StudentGradeSection({
   const maxTotal = grade.items.reduce((sum, item) => sum + item.maxPoints, 0);
 
   return (
-    <div className="card stack">
-      <div className="rowBetween">
-        <h2>Điểm của bạn</h2>
-        <strong>Tổng điểm: {formatPoints(grade.totalPoints, maxTotal)}</strong>
-      </div>
-      <div className="tableWrap">
-        <table className="dataTable">
-          <thead>
-            <tr>
-              <th scope="col">Tiêu chí</th>
-              <th scope="col">Điểm</th>
-              <th scope="col">Nhận xét của giảng viên</th>
-            </tr>
-          </thead>
-          <tbody>
-            {grade.items.map((item) => (
-              <tr key={`${item.criterionKey}:${item.memberId ?? 'group'}`}>
-                <td>
-                  <strong>{item.title}</strong>
-                </td>
-                <td>{formatPoints(item.finalPoints ?? 0, item.maxPoints)}</td>
-                <td>{formatTeacherComment(item)}</td>
+    <Card title="Điểm của bạn" actions={<StatusBadge label="Đã chốt điểm" tone="success" />}>
+      <div className="stack">
+        <div className="statRow">
+          <Stat
+            label="Tổng điểm"
+            value={formatPoints(grade.totalPoints, maxTotal)}
+            tone="success"
+          />
+          <Stat label="Số tiêu chí" value={grade.items.length} />
+        </div>
+        <div className="tableWrap">
+          <table className="dataTable">
+            <thead>
+              <tr>
+                <th scope="col">Tiêu chí</th>
+                <th scope="col">Điểm</th>
+                <th scope="col">Nhận xét của giảng viên</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {grade.items.map((item) => (
+                <tr key={`${item.criterionKey}:${item.memberId ?? 'group'}`}>
+                  <td>
+                    <span className="cellTitle">{item.title}</span>
+                  </td>
+                  <td className="cellNumber">
+                    {formatPoints(item.finalPoints ?? 0, item.maxPoints)}
+                  </td>
+                  <td>{formatTeacherComment(item)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {consent !== null && (
+          <ArchiveConsentBox
+            assignmentId={assignmentId}
+            submissionId={submissionId}
+            isArchived={submissionStatus === 'ARCHIVED'}
+            initialConsent={consent.myConsent === true}
+            consentedCount={consent.consentedCount}
+            requiredCount={consent.requiredCount}
+          />
+        )}
       </div>
-      {consent !== null && (
-        <ArchiveConsentBox
-          assignmentId={assignmentId}
-          submissionId={submissionId}
-          isArchived={submissionStatus === 'ARCHIVED'}
-          initialConsent={consent.myConsent === true}
-          consentedCount={consent.consentedCount}
-          requiredCount={consent.requiredCount}
-        />
-      )}
-    </div>
+    </Card>
   );
 }

@@ -2,12 +2,14 @@
 
 import { Badge } from '@astryxdesign/core/Badge';
 
+export type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'error';
+
 /**
  * Trạng thái luôn có CHỮ, màu chỉ là phụ (người mù màu vẫn đọc được).
- * Các trang nghiệp vụ truyền màu dạng var(--danger)/var(--success)/… nên ánh xạ
- * sang sắc thái có sẵn của Badge; giá trị lạ rơi về neutral.
+ * Trang mới truyền `tone`; các lời gọi cũ còn truyền chuỗi màu CSS thì được
+ * ánh xạ sang sắc thái tương ứng, giá trị lạ rơi về neutral.
  */
-const VARIANT: Record<string, 'neutral' | 'info' | 'success' | 'warning' | 'error'> = {
+const VARIANT: Record<string, BadgeTone> = {
   'var(--danger)': 'error',
   'var(--danger-deep)': 'error',
   'var(--success)': 'success',
@@ -17,9 +19,18 @@ const VARIANT: Record<string, 'neutral' | 'info' | 'success' | 'warning' | 'erro
   'var(--ochre)': 'warning',
   'var(--text-muted)': 'neutral',
   'var(--ink-muted)': 'neutral',
+  'var(--ink-soft)': 'neutral',
 };
 
-export function StatusBadge({ label, color }: { label: string; color?: string }) {
-  const variant = color === undefined ? 'neutral' : (VARIANT[color] ?? 'neutral');
+export function StatusBadge({
+  label,
+  color,
+  tone,
+}: {
+  label: string;
+  color?: string;
+  tone?: BadgeTone;
+}) {
+  const variant = tone ?? (color === undefined ? 'neutral' : (VARIANT[color] ?? 'neutral'));
   return <Badge label={label} variant={variant} />;
 }

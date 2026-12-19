@@ -10,7 +10,7 @@ import { ApiError } from '@/lib/api-client';
 import { ASSIGNMENT_KIND_LABEL, SUBMISSION_STATUS_LABEL, labelOf } from '@/lib/constants';
 import { dueLabel, formatDateTime, formatNumber } from '@/lib/format';
 import { authedFetch, requireUser } from '@/lib/session';
-import { Alert, StatusBadge } from '@/ui';
+import { Alert, Card, PageHeader, StatusBadge, type BadgeTone } from '@/ui';
 
 type RubricCriterion = {
   key: string;
@@ -93,6 +93,26 @@ async function loadConsentStatus(submissionId: number): Promise<ConsentStatusVie
   }
 }
 
+function statusTone(status: string | undefined): BadgeTone {
+  if (status === 'GRADED' || status === 'ARCHIVED') {
+    return 'success';
+  }
+  if (status === 'SUBMITTED') {
+    return 'info';
+  }
+  return 'neutral';
+}
+
+function dueTone(tone: 'late' | 'soon' | 'ok'): BadgeTone {
+  if (tone === 'late') {
+    return 'error';
+  }
+  if (tone === 'soon') {
+    return 'warning';
+  }
+  return 'neutral';
+}
+
 function AssignmentHeader({
   detail,
   submission,
@@ -103,38 +123,41 @@ function AssignmentHeader({
   const due = dueLabel(detail.dueAt, new Date());
   const statusKey = submission?.status ?? 'NONE';
   return (
-    <div className="card">
-      <div className="rowBetween">
-        <div>
-          <h1>
-            {detail.code} — {detail.title}
-          </h1>
-          <p className="muted">
-            {detail.course.title} ({detail.course.code} — {detail.course.term}) ·{' '}
-            {ASSIGNMENT_KIND_LABEL[detail.kind]}
-          </p>
-        </div>
-        {detail.myGroupId !== null && (
-          <Link href={`/nhom/${detail.myGroupId}`} className="actionLink">
-            Mở trang nhóm
-          </Link>
-        )}
-      </div>
-      <div className="inlineActions">
-        <span>
-          Hạn nộp: <strong>{formatDateTime(detail.dueAt)}</strong> ({due.text})
-        </span>
-        <StatusBadge label={labelOf(SUBMISSION_STATUS_LABEL, statusKey)} color="var(--accent)" />
-        {submission?.late === true && <StatusBadge label="Nộp muộn" color="var(--danger)" />}
-      </div>
+    <div className="stack">
+      <PageHeader
+        title={`${detail.code} — ${detail.title}`}
+        lede={`${detail.course.title} (${detail.course.code} — ${detail.course.term}) · ${ASSIGNMENT_KIND_LABEL[detail.kind]}`}
+        meta={
+          <>
+            <StatusBadge label={due.text} tone={dueTone(due.tone)} />
+            <StatusBadge
+              label={labelOf(SUBMISSION_STATUS_LABEL, statusKey)}
+              tone={statusTone(submission?.status)}
+            />
+            {submission?.late === true && <StatusBadge label="Nộp muộn" tone="error" />}
+            <span className="metaText">
+              Hạn nộp: <strong>{formatDateTime(detail.dueAt)}</strong>
+            </span>
+          </>
+        }
+        actions={
+          detail.myGroupId !== null ? (
+            <Link href={`/nhom/${detail.myGroupId}`} className="actionLink">
+              Mở trang nhóm
+            </Link>
+          ) : undefined
+        }
+      />
     </div>
   );
 }
 
 function RubricTable({ rubric }: { rubric: readonly RubricCriterion[] }) {
   return (
-    <div className="card">
-      <h2>Tiêu chí chấm (Rubric)</h2>
+    <Card
+      title="Tiêu chí chấm (Rubric)"
+      lede="Các tiêu chí giảng viên dùng để chấm bài, kèm điểm tối đa và phạm vi áp dụng."
+    >
       <div className="tableWrap">
         <table className="dataTable">
           <thead>
@@ -149,17 +172,19 @@ function RubricTable({ rubric }: { rubric: readonly RubricCriterion[] }) {
             {rubric.map((c) => (
               <tr key={c.key}>
                 <td>
-                  <strong>{c.title}</strong>
+                  <span className="cellTitle">{c.title}</span>
                 </td>
                 <td>{c.description}</td>
-                <td>{formatNumber(c.max_points)}</td>
-                <td>{c.scope === 'group' ? 'Nhóm' : 'Cá nhân'}</td>
+                <td className="cellNumber">{formatNumber(c.max_points)}</td>
+                <td>
+                  <StatusBadge label={c.scope === 'group' ? 'Nhóm' : 'Cá nhân'} tone="neutral" />
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -173,15 +198,18 @@ function isLockedSubmission(
 
 function NonLeaderNotice({ groupId }: { groupId: number | null }) {
   return (
-    <div className="card">
-      <h2>Nộp bài nhóm</h2>
-      <div className="notice">Nhóm trưởng nộp bài cho cả nhóm</div>
-      {groupId !== null && (
-        <Link href={`/nhom/${groupId}`} className="actionLink actionLinkPrimary">
-          Mở trang nhóm
-        </Link>
-      )}
-    </div>
+    <Card title="Nộp bài nhóm">
+      <div className="stack">
+        <p className="notice">Nhóm trưởng nộp bài cho cả nhóm</p>
+        {groupId !== null && (
+          <div className="inlineActions">
+            <Link href={`/nhom/${groupId}`} className="actionLink actionLinkPrimary">
+              Mở trang nhóm
+            </Link>
+          </div>
+        )}
+      </div>
+    </Card>
   );
 }
 
@@ -194,30 +222,32 @@ function SubmissionSection({
 }) {
   if (isLockedSubmission(submission)) {
     return (
-      <div className="card stack">
-        <h2>Bài nộp</h2>
-        <div className="notice">Bài đã được chấm nên không nộp lại được</div>
-        <pre className="codePreview">{submission.text}</pre>
-        <div>
+      <Card
+        title="Bài nộp"
+        actions={
           <Link href="/" className="actionLink actionLinkPrimary">
             Về Bài của tôi
           </Link>
+        }
+      >
+        <div className="stack">
+          <p className="notice">Bài đã được chấm nên không nộp lại được</p>
+          <pre className="codePreview">{submission.text}</pre>
         </div>
-      </div>
+      </Card>
     );
   }
   if (detail.kind === 'GROUP' && !detail.iAmLeader) {
     return <NonLeaderNotice groupId={detail.myGroupId} />;
   }
   return (
-    <div className="card">
-      <h2>{submission === null ? 'Nộp bài' : 'Bài đã nộp'}</h2>
+    <Card title={submission === null ? 'Nộp bài' : 'Bài đã nộp'}>
       <SubmissionForm
         assignmentId={detail.id}
         initialText={submission?.text ?? ''}
         initialVersion={submission?.version ?? null}
       />
-    </div>
+    </Card>
   );
 }
 
@@ -236,12 +266,14 @@ export default async function AssignmentDetailPage({
   const loaded = await loadAssignment(assignmentId);
   if (!loaded.ok) {
     return (
-      <section className="stack">
+      <div className="pageStack">
         <Alert tone="error">{loaded.message}</Alert>
-        <Link href="/" className="actionLink">
-          Về Bài của tôi
-        </Link>
-      </section>
+        <div className="inlineActions">
+          <Link href="/" className="actionLink">
+            Về Bài của tôi
+          </Link>
+        </div>
+      </div>
     );
   }
 
@@ -252,7 +284,7 @@ export default async function AssignmentDetailPage({
     : [null, null];
 
   return (
-    <section className="stack">
+    <div className="pageStack">
       <AssignmentHeader detail={loaded.detail} submission={submission} />
       {locked && grade !== null && (
         <StudentGradeSection
@@ -265,6 +297,6 @@ export default async function AssignmentDetailPage({
       )}
       <RubricTable rubric={loaded.detail.rubric} />
       <SubmissionSection detail={loaded.detail} submission={submission} />
-    </section>
+    </div>
   );
 }

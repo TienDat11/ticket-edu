@@ -1,7 +1,11 @@
 export { Alert } from '@/ui/Alert';
 export { Button } from '@/ui/Button';
+export { Card } from '@/ui/Card';
 export { EmptyState } from '@/ui/EmptyState';
 export { Field } from '@/ui/Field';
+export { PageHeader } from '@/ui/PageHeader';
+export { Section } from '@/ui/Section';
 export { Select, type SelectOption } from '@/ui/Select';
-export { StatusBadge } from '@/ui/StatusBadge';
+export { Stat } from '@/ui/Stat';
+export { StatusBadge, type BadgeTone } from '@/ui/StatusBadge';
 export { TextArea } from '@/ui/TextArea';

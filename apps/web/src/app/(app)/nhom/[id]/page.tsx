@@ -16,7 +16,7 @@ import { TaskBoard } from '@/components/group/TaskBoard';
 import { ApiError } from '@/lib/api-client';
 import { SUBMISSION_STATUS_LABEL, labelOf } from '@/lib/constants';
 import { authedFetch, requireUser, type Me } from '@/lib/session';
-import { Alert, StatusBadge } from '@/ui';
+import { Alert, PageHeader, Section, Stat, StatusBadge, type BadgeTone } from '@/ui';
 
 type GroupBundle = {
   group: GroupView;
@@ -34,6 +34,16 @@ const GROUP_STATUS_TEXT: Record<GroupStatus, string> = {
 
 function isGroupLocked(status: GroupStatus): boolean {
   return status === 'SUBMITTED' || status === 'GRADED' || status === 'ARCHIVED';
+}
+
+function groupStatusTone(status: GroupStatus): BadgeTone {
+  if (status === 'GRADED' || status === 'ARCHIVED') {
+    return 'success';
+  }
+  if (status === 'SUBMITTED') {
+    return 'info';
+  }
+  return 'neutral';
 }
 
 async function loadGroupBundle(
@@ -69,25 +79,29 @@ function GroupHeader({
 }) {
   const linkClass = primaryAssignmentLink ? 'actionLink actionLinkPrimary' : 'actionLink';
   return (
-    <div className="card">
-      <div className="rowBetween">
-        <div>
-          <h1>
-            Nhóm {group.name} — {group.topic}
-          </h1>
-          <p className="muted">
-            Nhóm trưởng: <strong>{memberNameOf(group.members, group.leaderId)}</strong> · Thành
-            viên: {group.members.map((m) => m.displayName).join(', ')}
-          </p>
-        </div>
-        <div className="inlineActions">
-          <StatusBadge label={labelOf(GROUP_STATUS_TEXT, group.status)} color="var(--accent)" />
-          <Link href={`/bai-tap/${group.assignmentId}`} className={linkClass}>
-            Xem đề bài
-          </Link>
-        </div>
-      </div>
-    </div>
+    <PageHeader
+      title={`Nhóm ${group.name} — ${group.topic}`}
+      lede={
+        <>
+          Nhóm trưởng: <strong>{memberNameOf(group.members, group.leaderId)}</strong> · Thành viên:{' '}
+          {group.members.map((m) => m.displayName).join(', ')}
+        </>
+      }
+      meta={
+        <>
+          <StatusBadge
+            label={labelOf(GROUP_STATUS_TEXT, group.status)}
+            tone={groupStatusTone(group.status)}
+          />
+          <span className="metaText">{group.members.length} thành viên</span>
+        </>
+      }
+      actions={
+        <Link href={`/bai-tap/${group.assignmentId}`} className={linkClass}>
+          Xem đề bài
+        </Link>
+      }
+    />
   );
 }
 
@@ -117,14 +131,15 @@ function GroupWorkspace({
   const canCreateEvidence = !locked && isStudentMember;
   const initialDupMsg =
     dupId === null ? null : duplicateEvidenceMessage(dupId, evidence, group.members);
+  const doneCount = tasks.filter((t) => t.status === 'DONE').length;
 
   return (
-    <div className="stack">
+    <div className="pageStack">
       <GroupHeader group={group} primaryAssignmentLink={!canCreateEvidence} />
-      {locked && <div className="notice">Nhóm đã nộp bài nên không sửa được nữa</div>}
+      {metaStats(tasks.length, doneCount, evidence.length, contribution)}
+      {locked && <p className="notice">Nhóm đã nộp bài nên không sửa được nữa</p>}
 
-      <section className="stack" aria-label="Bảng việc nhóm">
-        <h2>Bảng việc ({tasks.length})</h2>
+      <Section title={`Bảng việc (${tasks.length})`} ariaLabel="Bảng việc nhóm">
         {!locked && isLeader && <AddTaskForm groupId={group.id} members={group.members} />}
         <TaskBoard
           tasks={tasks}
@@ -133,7 +148,7 @@ function GroupWorkspace({
           currentUserId={me.id}
           isLeaderOrTeacher={isLeader || me.role === 'TEACHER'}
         />
-      </section>
+      </Section>
 
       <EvidenceSection
         groupId={group.id}
@@ -147,6 +162,26 @@ function GroupWorkspace({
       />
 
       <ContributionSection contribution={contribution} members={group.members} />
+    </div>
+  );
+}
+
+function metaStats(
+  taskCount: number,
+  doneCount: number,
+  evidenceCount: number,
+  contribution: ContributionView,
+) {
+  return (
+    <div className="statRow">
+      <Stat label="Việc" value={taskCount} />
+      <Stat label="Việc đã xong" value={doneCount} tone={doneCount > 0 ? 'success' : 'neutral'} />
+      <Stat label="Minh chứng" value={evidenceCount} />
+      <Stat
+        label="Cảnh báo đóng góp"
+        value={contribution.groupFlags.length}
+        tone={contribution.groupFlags.length > 0 ? 'danger' : 'neutral'}
+      />
     </div>
   );
 }
@@ -168,12 +203,14 @@ export default async function GroupPage({
   const loaded = await loadGroupBundle(groupId);
   if (!loaded.ok) {
     return (
-      <section className="stack">
+      <div className="pageStack">
         <Alert tone="error">{loaded.message}</Alert>
-        <Link href="/" className="actionLink">
-          Về trang chính
-        </Link>
-      </section>
+        <div className="inlineActions">
+          <Link href="/" className="actionLink">
+            Về trang chính
+          </Link>
+        </div>
+      </div>
     );
   }
 

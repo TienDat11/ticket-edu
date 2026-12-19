@@ -7,7 +7,7 @@ import { FinalizeAssessmentForm } from '@/components/teacher/FinalizeAssessmentF
 import { ApiError } from '@/lib/api-client';
 import { formatDateTime, formatPoints } from '@/lib/format';
 import { authedFetch, requireRole } from '@/lib/session';
-import { Alert, StatusBadge } from '@/ui';
+import { Alert, PageHeader, Section, Stat, StatusBadge } from '@/ui';
 
 async function loadAssessment(
   assessmentId: number,
@@ -43,12 +43,14 @@ export default async function TeacherGradingPage({ params }: { params: Promise<{
   const loaded = await loadAssessment(assessmentId);
   if (!loaded.ok) {
     return (
-      <section className="stack">
+      <div className="pageStack">
         <Alert tone="error">{loaded.message}</Alert>
-        <Link href="/giang-vien" className="actionLink">
-          Về lớp của tôi
-        </Link>
-      </section>
+        <div className="inlineActions">
+          <Link href="/giang-vien" className="actionLink">
+            Về lớp của tôi
+          </Link>
+        </div>
+      </div>
     );
   }
 
@@ -59,31 +61,33 @@ export default async function TeacherGradingPage({ params }: { params: Promise<{
   const currentSum = detail.items.reduce((acc, item) => acc + (item.finalPoints ?? 0), 0);
 
   return (
-    <div className="stack">
-      <div className="card">
-        <div className="rowBetween">
-          <div>
-            <h1>Chấm bài nộp #{detail.submission.id}</h1>
-            <p className="muted">
-              Bản chấm #{detail.id} ({detail.provider}) · Tạo lúc {formatDateTime(detail.createdAt)}
-              {detail.finalizedAt !== null && ` · Chốt lúc ${formatDateTime(detail.finalizedAt)}`}
-            </p>
-            <p className="muted">Tổng điểm đã duyệt: {formatPoints(currentSum, totalMax)}</p>
-          </div>
-          <div className="inlineActions">
+    <div className="pageStack">
+      <PageHeader
+        title={`Chấm bài nộp #${detail.submission.id}`}
+        lede={`Bản chấm #${detail.id} (${detail.provider}) · Tạo lúc ${formatDateTime(detail.createdAt)}${detail.finalizedAt !== null ? ` · Chốt lúc ${formatDateTime(detail.finalizedAt)}` : ''}`}
+        meta={
+          <>
             <StatusBadge
               label={isFinalized ? 'Đã chốt điểm' : 'Bản nháp'}
-              color={isFinalized ? 'var(--success)' : 'var(--accent)'}
+              tone={isFinalized ? 'success' : 'info'}
             />
-            <Link
-              href={`/giang-vien/bai-tap/${detail.submission.assignmentId}`}
-              className={isFinalized ? 'actionLink actionLinkPrimary' : 'actionLink'}
-            >
-              Về danh sách bài nộp
-            </Link>
-          </div>
-        </div>
-      </div>
+            <Stat label="Tổng điểm đã duyệt" value={formatPoints(currentSum, totalMax)} />
+            <Stat
+              label="Còn chưa duyệt"
+              value={pendingCount}
+              tone={pendingCount > 0 ? 'danger' : 'success'}
+            />
+          </>
+        }
+        actions={
+          <Link
+            href={`/giang-vien/bai-tap/${detail.submission.assignmentId}`}
+            className={isFinalized ? 'actionLink actionLinkPrimary' : 'actionLink'}
+          >
+            Về danh sách bài nộp
+          </Link>
+        }
+      />
 
       <FinalizeAssessmentForm
         assessmentId={detail.id}
@@ -92,7 +96,7 @@ export default async function TeacherGradingPage({ params }: { params: Promise<{
         isFinalized={isFinalized}
       />
 
-      <section className="stack" aria-label="Danh sách mục chấm">
+      <Section title="Danh sách mục chấm" ariaLabel="Danh sách mục chấm">
         {detail.items.map((item) => (
           <AssessmentItemCard
             key={item.id}
@@ -101,7 +105,7 @@ export default async function TeacherGradingPage({ params }: { params: Promise<{
             isFinalized={isFinalized}
           />
         ))}
-      </section>
+      </Section>
     </div>
   );
 }

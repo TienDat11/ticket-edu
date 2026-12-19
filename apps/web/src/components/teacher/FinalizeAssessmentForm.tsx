@@ -42,14 +42,15 @@ export function FinalizeAssessmentForm({
       : 'Tất cả các mục đã được duyệt, sẵn sàng chốt điểm.';
 
   return (
-    <form action={formAction} onSubmit={handleSubmit} className="card stack">
+    <form action={formAction} onSubmit={handleSubmit} className="finalizeBar">
       <input type="hidden" name="assessmentId" value={String(assessmentId)} />
       <input type="hidden" name="assignmentId" value={String(assignmentId)} />
       {state.message !== null && (
         <Alert tone={state.ok ? 'success' : 'error'}>{state.message}</Alert>
       )}
-      <div className="rowBetween">
-        <div>
+      <div className="finalizeRow">
+        <div className="finalizeText">
+          <span className="finalizeLabel">Chốt điểm bản chấm</span>
           <strong>{pendingLabel}</strong>
         </div>
         <Button

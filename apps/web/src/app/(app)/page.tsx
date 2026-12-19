@@ -4,7 +4,7 @@ import { ASSIGNMENT_KIND_LABEL, SUBMISSION_STATUS_LABEL, labelOf } from '@/lib/c
 import { dueLabel, formatDateTime, type DueTone } from '@/lib/format';
 import { homeFor } from '@/lib/nav';
 import { authedFetch, requireUser } from '@/lib/session';
-import { EmptyState, StatusBadge } from '@/ui';
+import { Card, EmptyState, PageHeader, Stat, StatusBadge, type BadgeTone } from '@/ui';
 
 type MyAssignmentItem = {
   id: number;
@@ -24,24 +24,24 @@ type AssignmentPageData = {
 
 const EMPTY_MY_ASSIGNMENTS = 'Bạn chưa có bài tập nào. Khi giảng viên giao bài, bài sẽ hiện ở đây.';
 
-function dueColor(tone: DueTone): string {
+function dueTone(tone: DueTone): BadgeTone {
   if (tone === 'late') {
-    return 'var(--danger)';
+    return 'error';
   }
   if (tone === 'soon') {
-    return 'var(--accent)';
+    return 'warning';
   }
-  return 'var(--text-muted)';
+  return 'neutral';
 }
 
-function statusColor(status: string | undefined): string {
+function statusTone(status: string | undefined): BadgeTone {
   if (status === 'GRADED' || status === 'ARCHIVED') {
-    return 'var(--success)';
+    return 'success';
   }
   if (status === 'SUBMITTED') {
-    return 'var(--accent)';
+    return 'info';
   }
-  return 'var(--text-muted)';
+  return 'neutral';
 }
 
 /** Trang chủ: mỗi vai trò về trang đầu của mình; sinh viên ở lại '/' xem "Bài của tôi". */
@@ -61,15 +61,40 @@ export default async function HomePage({
   const data = await authedFetch<AssignmentPageData>(`/me/assignments${query}`);
   const now = new Date();
 
+  const pendingCount = data.items.filter((item) => item.mySubmission === null).length;
+  const submittedCount = data.items.filter(
+    (item) => item.mySubmission?.status === 'SUBMITTED',
+  ).length;
+  const gradedCount = data.items.filter(
+    (item) => item.mySubmission?.status === 'GRADED' || item.mySubmission?.status === 'ARCHIVED',
+  ).length;
+
   return (
-    <section className="stack">
-      <h1>Bài của tôi</h1>
+    <div className="pageStack">
+      <PageHeader
+        title="Bài của tôi"
+        lede="Mọi bài tập được giao cho bạn trong học kỳ, xếp theo hạn nộp và trạng thái nộp bài."
+        meta={
+          data.items.length > 0 ? (
+            <>
+              <Stat label="Tổng bài" value={data.items.length} />
+              <Stat
+                label="Chưa nộp"
+                value={pendingCount}
+                tone={pendingCount > 0 ? 'danger' : 'neutral'}
+              />
+              <Stat label="Chờ chấm" value={submittedCount} tone="accent" />
+              <Stat label="Đã có điểm" value={gradedCount} tone="success" />
+            </>
+          ) : undefined
+        }
+      />
       {data.items.length === 0 ? (
-        <div className="card">
+        <Card>
           <EmptyState title={EMPTY_MY_ASSIGNMENTS} />
-        </div>
+        </Card>
       ) : (
-        <div className="card">
+        <Card>
           <div className="tableWrap">
             <table className="dataTable">
               <thead>
@@ -89,33 +114,33 @@ export default async function HomePage({
                   return (
                     <tr key={item.id}>
                       <td>
-                        <strong>
+                        <span className="cellTitle">
                           {item.code} — {item.title}
-                        </strong>
-                        <div className="muted">{ASSIGNMENT_KIND_LABEL[item.kind]}</div>
+                        </span>
+                        <span className="cellSub">{ASSIGNMENT_KIND_LABEL[item.kind]}</span>
                       </td>
                       <td>
-                        <div>{item.course.title}</div>
-                        <div className="muted">
+                        <span className="cellTitle">{item.course.title}</span>
+                        <span className="cellSub">
                           {item.course.code} ({item.course.term})
-                        </div>
+                        </span>
                       </td>
                       <td>
-                        <StatusBadge label={due.text} color={dueColor(due.tone)} />
-                        <div className="muted">{formatDateTime(item.dueAt)}</div>
+                        <StatusBadge label={due.text} tone={dueTone(due.tone)} />
+                        <span className="cellSub">{formatDateTime(item.dueAt)}</span>
                       </td>
                       <td>
                         <div className="inlineActions">
                           <StatusBadge
                             label={labelOf(SUBMISSION_STATUS_LABEL, statusKey)}
-                            color={statusColor(item.mySubmission?.status)}
+                            tone={statusTone(item.mySubmission?.status)}
                           />
                           {item.mySubmission?.late === true && (
-                            <StatusBadge label="Nộp muộn" color="var(--danger)" />
+                            <StatusBadge label="Nộp muộn" tone="error" />
                           )}
                         </div>
                       </td>
-                      <td>
+                      <td className="cellAction">
                         <div className="inlineActions">
                           <Link href={`/bai-tap/${item.id}`} className={linkClass}>
                             Làm bài
@@ -134,14 +159,14 @@ export default async function HomePage({
             </table>
           </div>
           {data.nextCursor !== null && (
-            <div className="inlineActions">
+            <div className="cardFoot">
               <Link href={`/?cursor=${encodeURIComponent(data.nextCursor)}`} className="actionLink">
                 Xem thêm
               </Link>
             </div>
           )}
-        </div>
+        </Card>
       )}
-    </section>
+    </div>
   );
 }

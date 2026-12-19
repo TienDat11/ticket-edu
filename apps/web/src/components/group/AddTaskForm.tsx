@@ -26,24 +26,22 @@ export function AddTaskForm({ groupId, members }: Props) {
   ];
 
   return (
-    <form action={formAction} className="card">
-      <h3>Thêm việc</h3>
+    <form action={formAction} className="subCard">
+      <h3 className="subCardTitle">Thêm việc</h3>
       <input type="hidden" name="groupId" value={String(groupId)} />
       {state.message !== null && (
         <Alert tone={state.ok ? 'success' : 'error'}>{state.message}</Alert>
       )}
       <Field label="Tên việc" name="title" required maxLength={200} error={state.fields.title} />
-      <div className="rowBetween">
-        <div style={{ flex: '1 1 200px' }}>
-          <Select label="Người nhận" name="assigneeId" options={memberOptions} defaultValue="" />
-        </div>
-        <div style={{ flex: '1 1 160px' }}>
-          <Select label="Độ lớn" name="size" options={SIZE_OPTIONS} defaultValue="1" />
-        </div>
+      <div className="formGrid">
+        <Select label="Người nhận" name="assigneeId" options={memberOptions} defaultValue="" />
+        <Select label="Độ lớn" name="size" options={SIZE_OPTIONS} defaultValue="1" />
       </div>
-      <Button type="submit" variant="secondary" busy={pending} busyLabel="Đang thêm…">
-        Thêm việc
-      </Button>
+      <div className="formFoot">
+        <Button type="submit" variant="secondary" busy={pending} busyLabel="Đang thêm…">
+          Thêm việc
+        </Button>
+      </div>
     </form>
   );
 }

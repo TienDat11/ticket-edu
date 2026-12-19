@@ -83,3 +83,9 @@ textarea.control {
     transition-duration: 0.001ms;
   }
 }
+
+.emptyGlyph {
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--color-text-accent);
+}

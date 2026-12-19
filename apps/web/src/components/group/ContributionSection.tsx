@@ -6,6 +6,7 @@ import {
 } from '@/app/(app)/nhom/[id]/types';
 import { CONTRIBUTION_FLAG_LABEL, labelOf } from '@/lib/constants';
 import { formatNumber } from '@/lib/format';
+import { StatusBadge } from '@/ui';
 
 function renderFlags(flags: readonly string[]): string {
   if (flags.length === 0) {
@@ -38,18 +39,24 @@ function ContributionRows({
           {rows.map((row) => (
             <tr key={row.userId}>
               <td>
-                <strong>{memberNameOf(members, row.userId)}</strong>
+                <span className="cellTitle">{memberNameOf(members, row.userId)}</span>
               </td>
-              <td>
+              <td className="cellNumber">
                 {formatNumber(row.tasksDone)} / {formatNumber(row.tasksVerified)}
               </td>
-              <td>{formatNumber(row.verifiedShare * 100, 1)}%</td>
-              <td>
+              <td className="cellNumber">{formatNumber(row.verifiedShare * 100, 1)}%</td>
+              <td className="cellNumber">
                 {formatNumber(row.evidenceCount)} ({formatNumber(row.confirmedEvidence)} /{' '}
                 {formatNumber(row.disputedEvidence)})
               </td>
-              <td>{formatNumber(row.meetingsAttended)}</td>
-              <td>{renderFlags(row.flags)}</td>
+              <td className="cellNumber">{formatNumber(row.meetingsAttended)}</td>
+              <td>
+                {row.flags.length === 0 ? (
+                  <span className="muted">{renderFlags(row.flags)}</span>
+                ) : (
+                  <StatusBadge label={renderFlags(row.flags)} tone="warning" />
+                )}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -69,7 +76,14 @@ export function ContributionSection({
 
   return (
     <section className="card" aria-label="Đóng góp">
-      <h2>Đóng góp</h2>
+      <div className="cardHead">
+        <div className="cardHeadText">
+          <h2 className="cardTitle">Đóng góp</h2>
+          <p className="cardLede">
+            Khối lượng việc, minh chứng và mức độ xác nhận chéo của từng thành viên.
+          </p>
+        </div>
+      </div>
       {contribution.groupFlags.length > 0 && (
         <div className="notice">
           <strong>Lưu ý chung của nhóm:</strong> {renderFlags(contribution.groupFlags)}
