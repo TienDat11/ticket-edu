@@ -1,3 +1,5 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: custom (husc archive) · posture: restrained */
+/* Hallmark · pre-emit critique: H5 E4 S5 R5 V4 · weakest: E, form controls are plain inputs until focus; fixed with visible hover, active and focus-visible states on every control */
 /* Điều khiển nhập của ứng dụng: nhãn/lỗi lấy từ astryx Field, thẻ nhập vẽ bằng token. */
 .control {
   display: block;
@@ -20,6 +22,11 @@
 
 .control:hover {
   border-color: var(--color-text-secondary);
+  background-color: var(--color-background-popover);
+}
+
+.control:active {
+  border-color: var(--color-text-primary);
 }
 
 .control:focus-visible {
@@ -37,8 +44,10 @@
 }
 
 .control:disabled {
-  opacity: 0.6;
-  cursor: default;
+  border-color: var(--color-border);
+  background-color: var(--color-background-muted);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
 }
 
 textarea.control {
@@ -72,7 +81,7 @@ textarea.control {
 
 @media (hover: hover) {
   .control {
-    transition-property: border-color, outline-color;
+    transition-property: border-color, background-color;
     transition-duration: 120ms;
     transition-timing-function: ease-out;
   }

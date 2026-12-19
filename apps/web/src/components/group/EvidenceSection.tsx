@@ -190,7 +190,7 @@ function EvidenceRow({
                 label={ack.verdict === 'CONFIRM' ? 'Đã xác nhận' : 'Phản đối'}
                 tone={ack.verdict === 'CONFIRM' ? 'success' : 'error'}
               />
-              {ack.note ? <span className="muted"> — {ack.note}</span> : null}
+              {ack.note ? <span className="muted"> ({ack.note})</span> : null}
             </li>
           ))}
         </ul>

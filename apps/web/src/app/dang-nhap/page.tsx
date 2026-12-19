@@ -17,8 +17,8 @@ export default function LoginPage() {
           <section className="authHero">
             <h1 className="authStatement">Mọi bài tập, một nơi lưu giữ.</h1>
             <p className="authLede">
-              Nộp bài cá nhân, chia việc nhóm và ghi minh chứng — tất cả nằm trong cùng một hồ sơ
-              học phần.
+              Nộp bài cá nhân, chia việc nhóm và ghi minh chứng. Tất cả nằm trong cùng một hồ sơ học
+              phần.
             </p>
             <ul className="authFacts">
               <li>Minh chứng có xác nhận chéo của thành viên trong nhóm.</li>

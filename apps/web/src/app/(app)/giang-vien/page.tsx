@@ -42,7 +42,7 @@ function AssignmentRow({
     <tr>
       <td>
         <span className="cellTitle">
-          {item.code} — {item.title}
+          {item.code}: {item.title}
         </span>
       </td>
       <td>{labelOf(ASSIGNMENT_KIND_LABEL, item.kind)}</td>

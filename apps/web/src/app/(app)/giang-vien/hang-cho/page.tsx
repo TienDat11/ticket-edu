@@ -72,14 +72,14 @@ export default async function TeacherReviewQueuePage() {
                 </tr>
               </thead>
               <tbody>
-                {queue.map((item, idx) => (
+                {queue.map((item) => (
                   <tr key={item.id}>
                     <td>
                       <span className="cellTitle">
-                        {item.assignment.code} — {item.assignment.title}
+                        {item.assignment.code}: {item.assignment.title}
                       </span>
                       <span className="cellSub">
-                        {item.course.code} · Bài nộp #{item.submissionId}
+                        {item.course.code}, bài nộp #{item.submissionId}
                       </span>
                     </td>
                     <td>
@@ -92,10 +92,7 @@ export default async function TeacherReviewQueuePage() {
                       <ReasonList reasons={item.reasons} />
                     </td>
                     <td className="cellAction">
-                      <Link
-                        href={`/giang-vien/cham/${item.assessmentId}`}
-                        className={idx === 0 ? 'actionLink actionLinkPrimary' : 'actionLink'}
-                      >
+                      <Link href={`/giang-vien/cham/${item.assessmentId}`} className="actionLink">
                         Duyệt
                       </Link>
                     </td>

@@ -934,10 +934,13 @@ hr {
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--paper-line-strong) transparent;
 }
 
 .dataTable {
   width: 100%;
+  min-width: 42rem;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
@@ -966,13 +969,8 @@ hr {
   border-bottom: 0;
 }
 
-/* Bảng nhiều cột: giữ nguyên bề rộng đọc được và cho riêng khung bảng cuộn ngang,
-   thay vì bóp mỗi ô còn vài chữ một dòng trên điện thoại. */
-@media (max-width: 720px) {
-  .dataTable {
-    min-width: 42rem;
-  }
-}
+/* Bảng nhiều cột: giữ bề rộng đọc được ở mọi khổ màn hình và cho riêng khung bảng cuộn ngang,
+   thay vì bóp mỗi ô còn vài chữ một dòng ở 1024/768. */
 
 .board {
   display: grid;
@@ -1126,6 +1124,20 @@ hr {
 
   .mainContent {
     padding: 1.75rem 1.5rem 3rem;
+  }
+}
+
+@media (max-width: 1080px) and (min-width: 861px) {
+  .appShell {
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+
+  .sidenav {
+    padding: 1.75rem 0.75rem 1.75rem 0.75rem;
+  }
+
+  .mainContent {
+    padding: 1.75rem 1.25rem 3rem;
   }
 }
 

@@ -21,15 +21,14 @@ function ItemHeader({ item }: { item: AssessmentItemView }) {
     <div className="cardHead">
       <div className="cardHeadText">
         <h3 className="cardTitle">
-          {item.title} — {targetLabel}
+          {item.title}: {targetLabel}
         </h3>
         <p className="cardLede">
-          Điểm nháp: <strong>{suggestedText}</strong> · Độ tin cậy:{' '}
+          Điểm nháp: <strong>{suggestedText}</strong>. Độ tin cậy:{' '}
           {formatNumber(item.confidence, 2)}
           {finalText !== null && (
             <>
-              {' '}
-              · Điểm chốt: <strong>{finalText}</strong>
+              {'. '}Điểm chốt: <strong>{finalText}</strong>
             </>
           )}
         </p>

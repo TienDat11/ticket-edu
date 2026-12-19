@@ -68,6 +68,7 @@ export default async function HomePage({
   const gradedCount = data.items.filter(
     (item) => item.mySubmission?.status === 'GRADED' || item.mySubmission?.status === 'ARCHIVED',
   ).length;
+  const firstPendingId = data.items.find((item) => item.mySubmission === null)?.id ?? null;
 
   return (
     <div className="pageStack">
@@ -107,15 +108,16 @@ export default async function HomePage({
                 </tr>
               </thead>
               <tbody>
-                {data.items.map((item, idx) => {
+                {data.items.map((item) => {
                   const due = dueLabel(item.dueAt, now);
                   const statusKey = item.mySubmission?.status ?? 'NONE';
-                  const linkClass = idx === 0 ? 'actionLink actionLinkPrimary' : 'actionLink';
+                  const linkClass =
+                    item.id === firstPendingId ? 'actionLink actionLinkPrimary' : 'actionLink';
                   return (
                     <tr key={item.id}>
                       <td>
                         <span className="cellTitle">
-                          {item.code} — {item.title}
+                          {item.code}: {item.title}
                         </span>
                         <span className="cellSub">{ASSIGNMENT_KIND_LABEL[item.kind]}</span>
                       </td>
