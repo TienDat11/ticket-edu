@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '#src/generated/prisma/client';
 import { can } from '#src/access/permissions';
 import type { Actor, Ctx } from '#src/access/permissions';
 import { AppError } from '#src/common/app-error';
@@ -71,6 +72,10 @@ function toOut(row: SubmissionRow): SubmissionOut {
   };
 }
 
+function isUniqueConstraintError(err: unknown): boolean {
+  return err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002';
+}
+
 /**
  * Nộp bài (T7). Một chỗ duy nhất biết luật "chưa có thì tạo, có rồi thì If-Match":
  * nộp lần hai bắt buộc kèm phiên bản, nên hai lần nộp song song không ghi đè nhau.
@@ -114,15 +119,32 @@ export class SubmissionsService {
   }
 
   async mine(actor: Actor, assignmentId: number): Promise<SubmissionOut> {
+    if (actor.role === 'STUDENT') {
+      const [assignment, directRow] = await Promise.all([
+        this.assignment(assignmentId),
+        this.prisma.submission.findFirst(individualSubmissionQuery(assignmentId, actor.id)),
+      ]);
+      if (assignment.kind === 'INDIVIDUAL') {
+        const decision = can(actor, 'submission.view', {
+          ...assignmentCtx(assignment, actor.id, false, null),
+          ownerId: actor.id,
+        });
+        if (!decision.ok) {
+          throw new AppError(decision.reason);
+        }
+        if (directRow === null) {
+          throw new AppError(ErrorCode.NOT_FOUND);
+        }
+        return toOut(directRow);
+      }
+    }
     const assignment = await this.assignment(assignmentId);
-    const group = await this.groupOf(assignmentId, actor.id);
+    const [group, enrolled] = await Promise.all([
+      assignment.kind === 'GROUP' ? this.groupOf(assignmentId, actor.id) : Promise.resolve(null),
+      this.isEnrolled(assignment.courseId, actor.id),
+    ]);
     const decision = can(actor, 'submission.view', {
-      ...assignmentCtx(
-        assignment,
-        actor.id,
-        await this.isEnrolled(assignment.courseId, actor.id),
-        group,
-      ),
+      ...assignmentCtx(assignment, actor.id, enrolled, group),
       ownerId: actor.id,
     });
     if (!decision.ok) {
@@ -143,25 +165,29 @@ export class SubmissionsService {
     ifMatch: number | null,
   ): Promise<SubmissionWriteResult> {
     const assignment = await this.assignment(assignmentId);
-    const group = await this.groupOf(assignmentId, actor.id);
+    const [group, enrolled, individualRow] = await Promise.all([
+      assignment.kind === 'GROUP' ? this.groupOf(assignmentId, actor.id) : Promise.resolve(null),
+      this.isEnrolled(assignment.courseId, actor.id),
+      assignment.kind === 'INDIVIDUAL'
+        ? this.prisma.submission.findFirst(individualSubmissionQuery(assignment.id, actor.id))
+        : Promise.resolve(null),
+    ]);
     if (assignment.kind === 'GROUP' && group === null) {
       throw new AppError('not_group_member');
     }
     const decision = can(
       actor,
       'submission.create',
-      assignmentCtx(
-        assignment,
-        actor.id,
-        await this.isEnrolled(assignment.courseId, actor.id),
-        group,
-      ),
+      assignmentCtx(assignment, actor.id, enrolled, group),
     );
     if (!decision.ok) {
       throw new AppError(decision.reason);
     }
 
-    const existing = await this.existing(assignment, actor.id, group);
+    const existing =
+      assignment.kind === 'INDIVIDUAL'
+        ? individualRow
+        : await this.existing(assignment, actor.id, group);
     if (existing === null) {
       return this.create(actor, assignment, group, text, ifMatch);
     }
@@ -180,37 +206,50 @@ export class SubmissionsService {
       throw new AppError(ErrorCode.VERSION_CONFLICT, { currentVersion: null });
     }
     const late = Date.now() > assignment.dueAt.getTime();
-    const created = await this.prisma.$transaction(async (tx) => {
-      const row = await tx.submission.create({
-        data: {
-          assignmentId: assignment.id,
-          studentId: assignment.kind === 'GROUP' ? null : actor.id,
-          groupId: assignment.kind === 'GROUP' ? group?.id : null,
-          text,
-          textChars: text.length,
-          contentHash: evidenceHash('NOTE', text),
-          late,
+    try {
+      const created = await this.prisma.$transaction(
+        async (tx) => {
+          const row = await tx.submission.create({
+            data: {
+              assignmentId: assignment.id,
+              studentId: assignment.kind === 'GROUP' ? null : actor.id,
+              groupId: assignment.kind === 'GROUP' ? group?.id : null,
+              text,
+              textChars: text.length,
+              contentHash: evidenceHash('NOTE', text),
+              late,
+            },
+            select: SUBMISSION_COLUMNS,
+          });
+          if (group !== null) {
+            // Nộp bài nhóm là khoá nhóm: từ đây minh chứng và việc không sửa được (luật của T2).
+            await tx.group.updateMany({
+              where: { id: group.id, status: 'ACTIVE' },
+              data: { status: 'SUBMITTED', version: { increment: 1 } },
+            });
+          }
+          await this.audit.record(tx, {
+            actorId: actor.id,
+            action: 'submission.created',
+            entityType: 'submission',
+            entityId: row.id,
+            departmentId: assignment.course.departmentId,
+            meta: { version: row.version, late: row.late, textChars: row.textChars },
+          });
+          return row;
         },
-        select: SUBMISSION_COLUMNS,
-      });
-      if (group !== null) {
-        // Nộp bài nhóm là khoá nhóm: từ đây minh chứng và việc không sửa được (luật của T2).
-        await tx.group.updateMany({
-          where: { id: group.id, status: 'ACTIVE' },
-          data: { status: 'SUBMITTED', version: { increment: 1 } },
+        { maxWait: 10_000, timeout: 10_000 },
+      );
+      return { submission: toOut(created), created: true };
+    } catch (err: unknown) {
+      if (isUniqueConstraintError(err)) {
+        const current = await this.existing(assignment, actor.id, group);
+        throw new AppError(ErrorCode.VERSION_CONFLICT, {
+          currentVersion: current?.version ?? 1,
         });
       }
-      await this.audit.record(tx, {
-        actorId: actor.id,
-        action: 'submission.created',
-        entityType: 'submission',
-        entityId: row.id,
-        departmentId: assignment.course.departmentId,
-        meta: { version: row.version, late: row.late, textChars: row.textChars },
-      });
-      return row;
-    });
-    return { submission: toOut(created), created: true };
+      throw err;
+    }
   }
 
   private async resubmit(
@@ -232,39 +271,42 @@ export class SubmissionsService {
       return { submission: toOut(existing), created: false };
     }
 
-    const written = await this.prisma.$transaction(async (tx) => {
-      // Khoá lạc quan: WHERE có version. 0 dòng = người khác vừa nộp trước.
-      const result = await tx.submission.updateMany({
-        where: { id: existing.id, version: ifMatch },
-        data: {
-          text,
-          textChars: text.length,
-          contentHash,
-          late: Date.now() > assignment.dueAt.getTime(),
-          submittedAt: new Date(),
-          version: { increment: 1 },
-        },
-      });
-      if (result.count === 0) {
-        const current = await tx.submission.findUnique({
-          where: { id: existing.id },
-          select: { version: true },
+    const written = await this.prisma.$transaction(
+      async (tx) => {
+        // Khoá lạc quan: WHERE có version. 0 dòng = người khác vừa nộp trước.
+        const result = await tx.submission.updateMany({
+          where: { id: existing.id, version: ifMatch },
+          data: {
+            text,
+            textChars: text.length,
+            contentHash,
+            late: Date.now() > assignment.dueAt.getTime(),
+            submittedAt: new Date(),
+            version: { increment: 1 },
+          },
         });
-        throw new AppError(ErrorCode.VERSION_CONFLICT, {
-          currentVersion: current?.version ?? null,
+        if (result.count === 0) {
+          const current = await tx.submission.findUnique({
+            where: { id: existing.id },
+            select: { version: true },
+          });
+          throw new AppError(ErrorCode.VERSION_CONFLICT, {
+            currentVersion: current?.version ?? null,
+          });
+        }
+        const row = await tx.submission.findUniqueOrThrow(submissionByIdQuery(existing.id));
+        await this.audit.record(tx, {
+          actorId: actor.id,
+          action: 'submission.updated',
+          entityType: 'submission',
+          entityId: row.id,
+          departmentId: assignment.course.departmentId,
+          meta: { version: row.version, late: row.late, textChars: row.textChars },
         });
-      }
-      const row = await tx.submission.findUniqueOrThrow(submissionByIdQuery(existing.id));
-      await this.audit.record(tx, {
-        actorId: actor.id,
-        action: 'submission.updated',
-        entityType: 'submission',
-        entityId: row.id,
-        departmentId: assignment.course.departmentId,
-        meta: { version: row.version, late: row.late, textChars: row.textChars },
-      });
-      return row;
-    });
+        return row;
+      },
+      { maxWait: 10_000, timeout: 10_000 },
+    );
     return { submission: toOut(written), created: false };
   }
 

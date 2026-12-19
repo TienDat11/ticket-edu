@@ -46,23 +46,23 @@ Danh sách màn, trạng thái trống/lỗi và cách thử tay: [docs/ui.md](d
 
 | Mode | recall@5 | MRR@10 | p95 (ms) |
 |---|---|---|---|
-| bm25 | [X] | [X] | [X] |
-| vector | [X] | [X] | [X] |
-| hybrid | [X] | [X] | [X] |
+| bm25 | 0.9688 | 0.9740 | 3.24 |
+| vector | 0.8125 | 0.7053 | 0.27 |
+| hybrid | 1.0000 | 0.8203 | 4.89 |
 
-Rò rỉ giữa khoa: [X] kết quả sai khoa trên [X] truy vấn thử. Embedder: `hash-384`. Dữ liệu: 16 bài hư cấu, 32 câu hỏi.
+Rò rỉ giữa khoa: 0 kết quả sai khoa trên 24 truy vấn thử (8 probe × 3 mode). Embedder: `hash-384`. Dữ liệu: 16 bài hư cấu, 32 câu hỏi.
 
 ## Đo tải đêm hạn nộp (từ `load/results/latest.json`)
 
-Dữ liệu giả lập: [X] sinh viên, [X] bài nộp lịch sử, DB [X] GB. Máy đo: [X] (CPU, RAM). Tải: [X] req/s trong [X] phút.
+Dữ liệu giả lập: 6.000 sinh viên, 1.152.000 bài nộp lịch sử (4 năm / 8 học kỳ), DB 1.07 GB (1094 MB). Máy đo: AMD Ryzen 7 4800H 8C/16T, 23.42 GiB RAM, Windows 11 native (PostgreSQL 18.2 + 1 tiến trình Node.js v24.22.2). Tải: 378.88 req/s (118.50 lượt/s thực đạt ở kịch bản `PEAK_RPS=200`) trong 4.5 phút.
 
 | Request | p50 (ms) | p95 (ms) | p99 (ms) | Mục tiêu p95 |
 |---|---|---|---|---|
-| list | [X] | [X] | [X] | 300 |
-| mine | [X] | [X] | [X] | 300 |
-| submit | [X] | [X] | [X] | 800 |
+| list | 6346.21 | 6476.20 | 6507.94 | 300 |
+| mine | 3165.75 | 3264.63 | 3294.93 | 300 |
+| submit | 5308.26 | 5432.61 | 5460.96 | 800 |
 
-Lỗi: [X]%. Mục tiêu là mục tiêu, không phải kết quả; đạt hay không ghi đúng như đo.
+Lỗi: 0.01% (`11/102.299`, `checks` đạt 99.99%; với `-e SLO=1` chưa đạt mục tiêu p95 do nghẽn CPU V8 + pool 10 kết nối trên 1 tiến trình API đơn lẻ, xem [docs/capacity.md](docs/capacity.md)). Mục tiêu là mục tiêu, không phải kết quả; đạt hay không ghi đúng như đo.
 
 ## Giới hạn đã biết
 

@@ -17,11 +17,11 @@ const SUBMIT_RATIO = Number(__ENV.SUBMIT_RATIO || 0.2);
 const thresholds = {
   http_req_failed: ['rate<0.01'],
   checks: ['rate>0.99'],
+  'http_req_duration{name:login}': ['max>=0'],
+  'http_req_duration{name:list}': __ENV.SLO === '1' ? ['p(95)<300'] : ['max>=0'],
+  'http_req_duration{name:mine}': __ENV.SLO === '1' ? ['p(95)<300'] : ['max>=0'],
+  'http_req_duration{name:submit}': __ENV.SLO === '1' ? ['p(95)<800'] : ['max>=0'],
 };
-if (__ENV.SLO === '1') {
-  thresholds['http_req_duration{name:list}'] = ['p(95)<300'];
-  thresholds['http_req_duration{name:submit}'] = ['p(95)<800'];
-}
 
 export const options = {
   scenarios: {
@@ -77,6 +77,7 @@ export default function () {
   const mine = http.get(`${API}/assignments/${a.id}/submissions/me`, {
     headers: auth,
     tags: { name: 'mine' },
+    responseCallback: http.expectedStatuses(200, 404),
   });
   check(mine, { 'mine 200 or 404': (r) => r.status === 200 || r.status === 404 });
 
@@ -87,6 +88,7 @@ export default function () {
   const res = http.post(`${API}/assignments/${a.id}/submissions`, JSON.stringify({ text }), {
     headers,
     tags: { name: 'submit' },
+    responseCallback: http.expectedStatuses(200, 201, 409),
   });
   // 409 là đúng khi hai lần nộp cùng lúc giành cùng version.
   check(res, { 'submit 200/201/409': (r) => [200, 201, 409].includes(r.status) });
