@@ -16,3 +16,4 @@ __pycache__/
 .mypy_cache/
 services/ai/eval/results/*.md
 pytest-of-*/
+.omp/memory/
