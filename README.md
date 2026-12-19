@@ -20,7 +20,7 @@ Mở http://localhost:3015, gõ một email thử rồi bấm "Đăng nhập" (c
 | `sv.an@uni.test` | Sinh viên CNTT (nhóm trưởng sau khi GV tạo nhóm cho bài BTL) | Nộp bài cá nhân, chia việc, ghi minh chứng |
 | `sv.binh@uni.test` | Sinh viên CNTT (cùng nhóm với An) | Xác nhận hoặc phản đối minh chứng của An |
 | `gv.lan@uni.test` | Giảng viên CNTT | Chạy nháp AI, duyệt từng mục, chốt điểm |
-| `truongkhoa.cntt@uni.test` | Trưởng bộ môn | Tìm kho bài, xem nhật ký |
+| `truongkhoa.cntt@uni.test` | Trưởng khoa | Tìm kho bài, xem nhật ký |
 
 Lưu ý: `seed.ts` chỉ tạo tài khoản, khoa, lớp học phần, bài tập và kho bài mẫu — **chưa tạo nhóm nào**. Muốn thử trang nhóm, giảng viên tạo nhóm bằng lệnh trong [docs/ui.md](docs/ui.md) (hoặc để e2e/Playwright tự tạo qua API).
 

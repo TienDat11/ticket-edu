@@ -10,7 +10,7 @@ docker compose up -d --build --wait
 docker compose run --rm migrate node dist/seed.js
 ```
 
-Mở trình duyệt tại `http://localhost:3015` (cổng đọc từ `WEB_PORT` trong `.env`).
+Mở trình duyệt tại `http://localhost:3015`. Cổng này khai báo trong `docker-compose.yml` (`web.ports: 127.0.0.1:3015:3000`); biến môi trường thật trong `.env.example` là `WEB_BASE` (dùng cho e2e/Playwright) và `CORS_ORIGIN` (API cho phép origin web), không có biến `WEB_PORT`.
 
 Seed (`seed.ts`) **không tạo nhóm nào sẵn**. Trước khi thử trang nhóm T15/T16, giảng viên (hoặc dùng `gv.lan@uni.test`, chỉ chạy khi `DEV_LOGIN=1`) tạo nhóm cho bài `BTL` qua API trên Windows native:
 
@@ -94,8 +94,8 @@ Mọi tài khoản dưới đây là dữ liệu hư cấu do `seed.ts` tạo, c
 
 - `@astryxdesign/core` (component không StyleX runtime), `@astryxdesign/theme-neutral` (theme gốc), `@stylexjs/stylex` 0.19.2 (peer), CLI `@astryxdesign/cli` 0.7.29.
 - `apps/web/src/theme/Providers.tsx`: bọc `InternationalizationProvider` (locale `vi-VN`, chuỗi dịch lấy từ `@astryxdesign/core/locales/vi-VN.generated.js`) và `<Theme theme={huscTheme} mode="light">`.
-- `apps/web/src/theme/husc.ts` định nghĩa `huscTheme` bằng `defineTheme({ extends: neutralTheme, ... })`: giấy ấm `#F2EFE6`, mực xanh rêu `#14221F`, nhấn teal `#0E5B55`, thổ hoàng `#8F5E16`; font tiêu đề **Literata**, thân bài/nhãn **Be Vietnam Pro** (nạp qua `next/font/google` ở `src/app/layout.tsx`).
-- CSS dựng sẵn: `src/theme/husc.css` do `astryx theme build src/theme/husc.ts --out src/theme/husc.css` sinh (không cần StyleX compiler trong `next build`), nạp trước `src/app/globals.css`. Thứ tự import: `@astryxdesign/core/reset.css` → `@astryxdesign/core/astryx.css` → theme husc → `globals.css`.
+- `apps/web/src/theme/husc.ts` định nghĩa `huscTheme` bằng `defineTheme({ extends: neutralTheme, ... })`: giấy ấm `#F2EFE6`, mực xanh rêu `#14221F`, nhấn teal `#0E5B55`, thổ hoàng `--color-text-warning` `#7A4F0E` (cùng sắc `--ochre` trong `globals.css`; bản cũ `#8F5E16` chỉ 4.41:1 trên `#F1E4C8`); font tiêu đề **Literata**, thân bài/nhãn **Be Vietnam Pro** (nạp qua `next/font/google` ở `src/app/layout.tsx`).
+- CSS dựng sẵn: `src/theme/husc.css` do `astryx theme build src/theme/husc.ts --out src/theme/husc.css` sinh (không cần StyleX compiler trong `next build`). Thứ tự nạp thật: `src/app/layout.tsx` import `@/theme/husc.css` trước rồi `@/app/globals.css`; `globals.css` có `@import '@astryxdesign/core/reset.css'` và `@import '@astryxdesign/core/astryx.css'` ở đầu file; `husc.css` tự khai báo `@layer reset, astryx-base, astryx-theme`.
 - `apps/web/src/app/globals.css` là nơi khai báo token màu/chữ của ứng dụng (giấy, mực, teal, thổ hoàng, trạng thái, focus, bo góc) và layout dùng chung; mọi màu trong CSS phải lấy từ token `:root`.
 - Hai hình nền SVG trong `apps/web/public/`: `nen-giay.svg` (giấy kẻ ô mờ, `body`) và `hoa-tiet-luu-tru.svg` (họa tiết lưu trữ trên bìa trái trang đăng nhập).
 
@@ -113,19 +113,26 @@ Mọi tài khoản dưới đây là dữ liệu hư cấu do `seed.ts` tạo, c
 
 ### Màn hình
 
-- **Đăng nhập** `/dang-nhap`: split-hero hai cột — bìa trái xanh đêm `#0B211E` với họa tiết lưu trữ và 3 luận điểm, bìa phải là form một ô **Email trường** + nút **Đăng nhập**. Dưới `768px` hai cột xếp dọc.
-- **Khung ứng dụng**: topbar xanh đêm có tên **TicketFlow Edu**, tên người dùng, nhãn vai trò, nút **Đăng xuất**; sidenav trái gom theo vai trò (`Bài của tôi`; `Lớp của tôi` / `Hàng chờ chấm` / `Kho bài khoá trước`; `Nhật ký`). Dưới `860px` sidenav thành hàng ngang phía trên.
-- **Trang chủ sinh viên** `/`: `PageHeader` + stats row (Tổng bài / Chưa nộp / Chờ chấm / Đã có điểm), bảng **Bài của tôi** 5 cột bọc trong thẻ, các bảng rộng cuộn ngang trong `.tableWrap` (không đẩy tràn ngang toàn trang).
+- **Đăng nhập** `/dang-nhap`: split-hero hai cột — bìa trái xanh đêm `#0B211E` với họa tiết lưu trữ và 3 luận điểm, bìa phải là form một ô **Email trường** + nút **Đăng nhập**. Dưới `860px` (cùng ngưỡng `@media (max-width: 860px)` với sidenav) hai cột xếp dọc; đo thực tế ở 861 px còn 2 cột, 860 px và 768 px đã xếp dọc.
+- **Khung ứng dụng**: topbar xanh đêm có tên **TicketFlow Edu**, tên người dùng, nhãn vai trò, nút **Đăng xuất**; sidenav trái gom theo vai trò (`Bài của tôi`; `Lớp của tôi` / `Hàng chờ chấm` / `Kho bài khoá trước`; `Nhật ký`). Dưới `860px` sidenav thành hàng ngang phía trên. Viền ngăn giữa sidenav và nội dung nằm trên `.mainContent` (`border-left`) nên kéo hết chiều cao khung thay vì dừng ở cuối danh sách nav; dưới `860px` viền này tắt.
+- **Trang chủ sinh viên** `/`: `PageHeader` + stats row (Tổng bài / Chưa nộp / Chờ chấm / Đã có điểm), bảng **Bài của tôi** 5 cột bọc trong thẻ, các bảng rộng cuộn ngang trong `TableWrap` (`apps/web/src/ui/TableWrap.tsx`: `.tableWrap` có `role="region"`, `aria-label` tên bảng, `tabIndex=0`; cột giữ nguyên không ẩn, dưới `640px` hiện dòng **Cuộn ngang để xem thêm**).
 - **Trang nhóm** `/nhom/[id]`: stats row, bảng việc 4 cột (**Chưa làm**, **Đang làm**, **Chờ nhóm xem**, **Xong**), form **Thêm việc**/**Thêm minh chứng** gọn trong thẻ, bảng **Đóng góp**.
 - **Trang giảng viên** `/giang-vien`: mỗi lớp một thẻ với stats và bảng bài tập; **Hàng chờ chấm** có stats + bảng; **Chấm bài** gồm các thẻ tiêu chí và thanh **Chốt điểm**.
 - **Kho bài** `/kho-bai` và **Nhật ký** `/nhat-ky`: form tìm kiếm gọn, thẻ kết quả có badge học phần/xếp loại, bảng nhật ký có nút **Xem thêm**.
-- **Responsive** đã kiểm ở `1440`, `1024`, `768`, `390` px: `1024` thu sidenav, `768` bảng cuộn ngang trong thẻ, `390` thanh trên/sidenav xếp gọn; không có `overflow-x` toàn trang. `:focus-visible` (viền teal 2px) và `@media (prefers-reduced-motion: reduce)` vẫn có trong `globals.css` và `ui.module.css`.
+- **Responsive** theo đúng các ngưỡng thật trong `globals.css` (không có media `768`): `@media (max-width: 1080px) and (min-width: 861px)` thu sidenav còn `12rem`; `@media (max-width: 860px)` chuyển app shell một cột + sidenav thành hàng ngang + login xếp dọc + tắt viền trái `.mainContent`; `@media (max-width: 960px)` chia bảng việc nhóm còn 2 cột; `@media (max-width: 640px)` đổi padding topbar/mainContent/auth, form lưới một cột, bảng việc một cột và hiện gợi ý cuộn ngang `.tableHint`. Đã kiểm ở `1440`, `1024`, `768`, `390` px: không có `overflow-x` toàn trang; `768`/`390` các bảng rộng cuộn trong `TableWrap`, `390` hiện **Cuộn ngang để xem thêm**. `:focus-visible` (viền teal 2px) và `@media (prefers-reduced-motion: reduce)` vẫn có trong `globals.css` và `ui.module.css`.
 
 ### Bảo trì
 
 - Sau khi sửa `apps/web/src/theme/husc.ts`, chạy lại `npx astryx theme build src/theme/husc.ts -o src/theme/husc.css` rồi xóa các file `.js`/`.d.ts` CLI sinh kèm (xem ghi chú đầu `husc.ts`).
-- `npm run test:e2e` (API) và `npm run test:browser` (web) tạo thêm bài tập/nhóm/bài nộp trong lớp `INT3110` học kỳ `2026-1` (e2e API ~30 bài mỗi lần). Trước khi demo hoặc trước khi chạy lại e2e từ trạng thái sạch, dọn các dòng test trong lớp này (giữ `BT1`/`BTL`, xóa `groups`, các row con và bài test) hoặc dùng lại DB sạch; seed không tạo nhóm nào.
-- Đã tận dụng tối đa astryx làm hệ thiết kế nền (component, token, i18n, theme) kết hợp macro design "hồ sơ học phần" (giấy ấm, mực xanh rêu, teal, thổ hoàng) thay vì tự viết lại điều khiển.
+- `npm run test:e2e` (API) và `npm run test:browser` (web) tạo thêm bài tập/nhóm/bài nộp trong lớp `INT3110` học kỳ `2026-1` (e2e API ~30 bài mỗi lần). Trước khi demo hoặc trước khi chạy lại e2e từ trạng thái sạch, dọn các dòng test trong lớp này (giữ `BT1`/`BTL`, xóa `groups`, các row con và bài test) hoặc dùng lại DB sạch; seed không tạo nhóm nào. Script dọn an toàn đã dùng: `_work\u3-cleanup-final.sql` (giữ `BT1`/`BTL`, giữ `archive_entries` gốc, không đụng `audit_log`).
+- astryx (v0.7.29) là nền cho **điều khiển và theme**: `Button`, `Banner`, `Badge`, `Field`, `EmptyState` bọc astryx; `Alert`, `Button`, `Field`, `Select`, `StatusBadge`, `TextArea`, `EmptyState` giữ nhãn/hiện thực từ astryx; token theme `husc` (giấy ấm, mực xanh rêu, teal, thổ hoàng) + `InternationalizationProvider` (i18n `vi-VN`) của astryx. Phần bố cục/màn hình (`PageHeader`, `Card`, `Section`, `Stat`, `TableWrap`, shell `.appShell`/`.topbar`/`.sidenav`) là CSS/React tự viết trên token theme, không phải component astryx.
+
+### Bằng chứng quy trình thiết kế
+
+- Đã nạp 3 skill thiết kế trước khi sửa CSS: `design-taste-frontend` (tasteskill 2.5.1), `hallmark`, `impeccable`.
+- `sloplint` (Hallmark) quét bộ file UI `apps/web/src/app/**`, `src/ui/**`, `src/components/**` (trừ `husc.css` do CLI astryx sinh): `0 FAIL, 0 REFLEX, 0 WARN` trên 41 file sau khi thêm `TableWrap.tsx` (bản trước khi sửa là 40 file, cũng sạch).
+- Stamp Hallmark nằm ở đầu `apps/web/src/app/globals.css` và `apps/web/src/ui/ui.module.css`.
+- Các minor sau rà soát đã xử lý: bỏ token không dùng `--ink-faint` (`#8A948E`, tương phản 2.95:1 trên giấy nổi); đổi `--ochre` `#8F5E16` → `#7A4F0E` (5.65:1 trên `--ochre-wash` `#F1E4C8`); đồng bộ `--color-icon-disabled` trong `husc.ts` từ `#8A948E` → `#6B756E` rồi regenerate `husc.css` bằng CLI `@astryxdesign/cli@0.7.29`; viền shell chuyển sang `.mainContent` để kéo hết chiều cao; thêm `TableWrap` (role region + tabIndex=0 + gợi ý cuộn dưới 640px); đồng bộ ngưỡng responsive trong tài liệu; thêm ca dương tính nút **Chốt điểm** trong `apps/api/test/e2e/web-teacher.e2e-spec.ts`.
 
 ## 5. Kiểm thử E2E trình duyệt tự động (Playwright — T18)
 
