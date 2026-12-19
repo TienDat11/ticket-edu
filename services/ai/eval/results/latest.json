@@ -9,8 +9,8 @@
       "n": 32,
       "recall_at_5": 0.9688,
       "mrr_at_10": 0.974,
-      "latency_ms_p50": 2.2188,
-      "latency_ms_p95": 3.2354,
+      "latency_ms_p50": 1.1009,
+      "latency_ms_p95": 1.7609,
       "by_qtype": {
         "factoid": {
           "n": 16,
@@ -33,8 +33,8 @@
       "n": 32,
       "recall_at_5": 0.8125,
       "mrr_at_10": 0.7053,
-      "latency_ms_p50": 0.2102,
-      "latency_ms_p95": 0.2744,
+      "latency_ms_p50": 0.1042,
+      "latency_ms_p95": 0.1462,
       "by_qtype": {
         "factoid": {
           "n": 16,
@@ -57,8 +57,8 @@
       "n": 32,
       "recall_at_5": 1.0,
       "mrr_at_10": 0.8203,
-      "latency_ms_p50": 3.0629,
-      "latency_ms_p95": 4.89,
+      "latency_ms_p50": 1.2945,
+      "latency_ms_p95": 1.823,
       "by_qtype": {
         "factoid": {
           "n": 16,

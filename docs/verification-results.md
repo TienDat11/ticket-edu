@@ -38,3 +38,36 @@ Running 24 tests using 8 workers
   - Với `-e SLO=1`, `k6` kết thúc với mã `99` do vượt ngưỡng độ trễ p95 khi dồn tải vào 1 tiến trình Node.js đơn lẻ (`EXPLAIN (ANALYZE, BUFFERS)` xác nhận mọi câu SQL tại PostgreSQL đều đi qua B-tree index trong `0.026 – 0.692 ms`; phân tích nút thắt V8/pool và lộ trình mở rộng ngang Đợt 2 ghi tại `docs/capacity.md`).
 - **Kiểm chứng hồi quy E2E bài nộp trên DB 1,152 triệu dòng:**
   - `npm run test:e2e -w apps/api -- submissions` → **`7 passed` (`544ms`)**.
+
+## Tổng kiểm cuối P5b (2026-12-19, Windows native)
+
+- **Môi trường thực thi:**
+  - Hệ điều hành: Windows 11 native (`10.0.26200` x64, chạy trực tiếp qua PowerShell, không qua Docker/WSL container).
+  - Cơ sở dữ liệu: PostgreSQL `18.2` tại `127.0.0.1:55445` (giữ nguyên dữ liệu bulk T12 + seed demo trên DB `app`: `6.109` users gồm `9` tài khoản `@uni.test`, `16` mục `archive_entries`, `1.158.187` dòng `submissions`).
+  - Runtime: Node.js `v24.22.2`, Python `3.13.2` (`services/ai/.venv/Scripts/python.exe`), Playwright `1.66.0` (Chromium `v1259` / Chrome for Testing `160.0.8195.19`).
+  - Các dịch vụ đang chạy & health check `200 OK`:
+    - API NestJS: `http://127.0.0.1:3115` (`GET /health` → `200`)
+    - AI FastAPI/Uvicorn: `http://127.0.0.1:8115` (`GET /health` → `200`, `LLM_PROVIDER=stub`, `EMBEDDER=hash`)
+    - Web Next.js: `http://localhost:3015` (`GET /` → `200`, `API_INTERNAL_URL=http://127.0.0.1:3115`)
+  - Nhật ký kiểm chứng lưu ngoài repo tại `D:\personal-project\_work\logs\final-*.log`.
+
+| Lệnh | Kết quả (exit code + số pass) | Ghi chú |
+| --- | --- | --- |
+| `npm run lint` | `exit 0` (pass) | ESLint toàn monorepo (`apps/api`, `apps/web`), 0 lỗi / 0 cảnh báo (`final-lint.log`) |
+| `npm run format:check` | `exit 0` (pass) | Prettier kiểm định dạng toàn repo (`final-format-check.log`) |
+| `npm run prisma:generate -w apps/api` | `exit 0` (pass) | Sinh Prisma Client cho `apps/api` (`final-prisma-generate.log`) |
+| `npm run typecheck` | `exit 0` (pass) | `tsc --noEmit` trên `apps/api` và `apps/web` (`final-typecheck.log`) |
+| `npm test` | `exit 0` (`61 passed`, `0 failed`) | Unit test Vitest: `apps/api` `55 passed` (8 file) + `apps/web` `6 passed` (2 file) (`final-test.log`) |
+| `npm run build` | `exit 0` (pass) | Build `apps/api` (`dist/`) và Next.js standalone `apps/web` (`.next/`) (`final-build.log`) |
+| `npm run test:e2e` | `exit 0` (`70 passed`, `0 failed`) | 14 file `*.e2e-spec.ts` trong `apps/api/test/e2e` chạy trực tiếp trên DB >1,15 triệu dòng + stack API/AI/Web thật (`final-test-e2e.log`) |
+| `ruff format --check .` | `exit 0` (`46 files already formatted`) | Chạy tại `services/ai` bằng `.venv\Scripts\ruff.exe` (`final-py-ruff-format.log`) |
+| `ruff check .` | `exit 0` (`All checks passed!`) | Kiểm toàn bộ luật lint Python tại `services/ai` (`final-py-ruff-check.log`) |
+| `mypy` | `exit 0` (`32 source files`, 0 lỗi) | Kiểm kiểu tĩnh `strict = true` cho `ai`, `eval`, `tools` (`final-py-mypy.log`) |
+| `lint-imports` | `exit 0` (`3 kept, 0 broken`) | Giữ toàn vẹn 3 hợp đồng kiến trúc trên 57 file, 115 phụ thuộc (`final-py-lint-imports.log`) |
+| `python -m tools.check_hardcode ai eval` | `exit 0` (`check_hardcode: sạch`) | Không có hằng số/bí mật hardcode trong `ai` và `eval` (`final-py-check-hardcode.log`) |
+| `python -m eval.fixtures_io` | `exit 0` (`fixtures OK`) | Toàn vẹn bộ dữ liệu eval 16 bài hư cấu, 32 câu hỏi, 8 probe (`final-py-fixtures-io.log`) |
+| `pytest tests/unit` | `exit 0` (`53 passed`, `0 failed`) | Unit test Python tại `services/ai` trong `0.94s` (`final-py-pytest-unit.log`) |
+| `python -m eval.run_eval` | `exit 0` (`32` câu hỏi, `8` probe, `leak = 0`) | `bm25`: recall@5 `0.9688`, MRR@10 `0.9740`, p95 `1.76 ms`; `vector`: recall@5 `0.8125`, MRR@10 `0.7053`, p95 `0.15 ms`; `hybrid`: recall@5 `1.0000`, MRR@10 `0.8203`, p95 `1.82 ms` (`services/ai/eval/results/latest.json`) |
+| `python -m eval.gate --baseline eval/baseline.json --current eval/results/latest.json --no-latency` | `exit 0` (`PASS`) | Đạt cổng hồi quy chất lượng truy xuất và chống rò rỉ liên khoa (`leak_count = 0`) (`final-py-eval-gate.log`) |
+| `npm run test:browser` | `exit 0` (`24 passed`, `0 failed`) | Playwright `1.66.0` Chromium headless trên Windows native (`13.8s`, 8 workers): 10 hành trình `journeys.spec.ts` + 2 bài `smoke.spec.ts` × 2 project `desktop` và `mobile` (`final-test-browser.log`) |
+| `k6` đêm hạn nộp (`load/results/latest.json`, T12) | `exit 99` khi bật `-e SLO=1` (`102,299` request, `378.88 req/s`, `270s`) | `http_req_failed = 0.01%` (`0.0108%`, `11 / 102,299` < `1%`), `checks = 99.99%` (`102,288 / 102,299` > `99%`); p95 `list` (`6476.20 ms`), `mine` (`3264.63 ms`), `submit` (`5432.61 ms`) chưa đạt mục tiêu SLO trên 1 replica Node.js đơn lẻ — chi tiết tại [docs/capacity.md](capacity.md) |

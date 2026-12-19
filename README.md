@@ -46,9 +46,9 @@ Danh sách màn, trạng thái trống/lỗi và cách thử tay: [docs/ui.md](d
 
 | Mode | recall@5 | MRR@10 | p95 (ms) |
 |---|---|---|---|
-| bm25 | 0.9688 | 0.9740 | 3.24 |
-| vector | 0.8125 | 0.7053 | 0.27 |
-| hybrid | 1.0000 | 0.8203 | 4.89 |
+| bm25 | 0.9688 | 0.9740 | 1.76 |
+| vector | 0.8125 | 0.7053 | 0.15 |
+| hybrid | 1.0000 | 0.8203 | 1.82 |
 
 Rò rỉ giữa khoa: 0 kết quả sai khoa trên 24 truy vấn thử (8 probe × 3 mode). Embedder: `hash-384`. Dữ liệu: 16 bài hư cấu, 32 câu hỏi.
 
