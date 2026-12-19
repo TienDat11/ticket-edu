@@ -24,7 +24,7 @@ Mở http://localhost:3015, gõ một email thử rồi bấm "Đăng nhập" (c
 
 Lưu ý: `seed.ts` chỉ tạo tài khoản, khoa, lớp học phần, bài tập và kho bài mẫu — **chưa tạo nhóm nào**. Muốn thử trang nhóm, giảng viên tạo nhóm bằng lệnh trong [docs/ui.md](docs/ui.md) (hoặc để e2e/Playwright tự tạo qua API).
 
-Danh sách màn, trạng thái trống/lỗi và cách thử tay: [docs/ui.md](docs/ui.md).
+Web dùng hệ thiết kế **astryx 0.7.29** (`@astryxdesign/core`, theme `husc`, i18n `vi-VN`) làm phần hiện thực bên trong `src/ui`, kết hợp Next.js 16.5, React 19.2, TypeScript 6 và Zod 4. Danh sách màn, trạng thái trống/lỗi và cách thử tay: [docs/ui.md](docs/ui.md).
 
 ## Vấn đề
 

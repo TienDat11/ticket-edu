@@ -173,7 +173,9 @@ describe('trang giảng viên: lớp, hàng chờ, chấm và chốt điểm (T1
     const res = await page(USERS.lan, `/giang-vien/cham/${assessmentId}`);
     expect(res.status).toBe(200);
     expect(res.html).toContain('Còn 2 mục chưa duyệt');
-    expect(res.html).toMatch(/<button[^>]*disabled[^>]*>Chốt điểm<\/button>/u);
+    expect(res.html).toMatch(
+      /<button(?=[^>]*aria-disabled="true")[^>]*>(?:(?!<\/button>).)*<span[^>]*>Chốt điểm<\/span>/u,
+    );
   });
 
   it('student opening a teacher page gets the friendly forbidden message', async () => {

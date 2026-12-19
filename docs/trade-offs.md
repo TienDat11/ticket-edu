@@ -57,14 +57,14 @@ Mô hình ngôn ngữ (`StubProvider` hoặc `OllamaProvider`) chỉ sinh bản 
 ## 4. Tự viết lớp bọc giao diện `src/ui` ở MVP để sẵn sàng thay bằng Meta `astryx` ở Đợt 2 (B1)
 
 ### Quyết định ở MVP
-Toàn bộ 5 nhóm màn hình tiếng Việt của `apps/web` chỉ được phép import các thành phần giao diện cơ sở (`Alert`, `Button`, `EmptyState`, `Field`, `FieldFrame`, `Select`, `StatusBadge`, `TextArea`) từ điểm neo duy nhất `@/ui` (`apps/web/src/ui/`), được hiện thực bằng React 19 thuần và CSS Modules (`ui.module.css`) không phụ thuộc thư viện ngoài.
+Toàn bộ 5 nhóm màn hình tiếng Việt của `apps/web` chỉ được phép import các thành phần giao diện cơ sở (`Alert`, `Button`, `EmptyState`, `Field`, `Select`, `StatusBadge`, `TextArea`, cùng bố cục `PageHeader`, `Card`, `Section`, `Stat`) từ điểm neo duy nhất `@/ui` (`apps/web/src/ui/`). Ở MVP ban đầu, lớp này được hiện thực bằng React 19 thuần và CSS Modules (`ui.module.css`) không phụ thuộc thư viện ngoài (`FieldFrame` sau đó đã bỏ khi tích hợp astryx).
 
 ### Lý do chọn đánh đổi này
 - **Tránh đặt cược đường găng MVP vào thư viện đang ở giai đoạn Beta**: Hệ thiết kế mã nguồn mở **`meta/astryx`** (MIT, React 19 + StyleX) rất phù hợp về định hướng dài hạn nhưng vẫn đang gắn nhãn *"Currently in Beta"*; việc tích hợp trình biên dịch build-time StyleX với chế độ SSR/Server Actions của Next.js 16 tiềm ẩn rủi ro tương thích chưa được kiểm chứng hết.
 - **Định luật cô lập thay đổi (Adapter Boundary)**: Nhờ khoá chặt quy ước *"trang nghiệp vụ chỉ gọi `@/ui`, không tự viết thẻ điều khiển rời"*, hệ thống có ngay giao diện ổn định, chuẩn ARIA (`role="alert"`, `aria-invalid`, `aria-describedby`), đạt kiểm thử trình duyệt thực tế mà vẫn giữ nguyên đường nâng cấp sạch sẽ.
 
 ### Lộ trình Đợt 2 (B1)
-- Ở ticket **B1**, chỉ cần thay phần hiện thực bên trong `apps/web/src/ui/` sang `@astryxdesign/core` + `@stylexjs/stylex` (ghim chặt phiên bản), định nghĩa bảng màu `apps/web/src/theme/husc.ts` bằng `defineTheme({ extends: neutral })` dựa trên mã màu thực tế trích xuất từ cổng thông tin nhà trường (khi được phép sử dụng nhận diện) và kiểm tra tự động độ tương phản đạt chuẩn **WCAG AA (`≥ 4,5:1`)** — **không phải sửa bất kỳ tệp trang nghiệp vụ nào** trong `src/app/`.
+- **Trạng thái (cập nhật 2026-12-20):** astryx **B1 đã được tích hợp sớm** theo yêu cầu người dùng trong đợt nâng cấp giao diện, thay vì chờ Đợt 2. Cụ thể: ghim phiên bản **`@astryxdesign/core` 0.7.29** (cùng `@astryxdesign/theme-neutral` 0.7.29, `@astryxdesign/cli` 0.7.29, peer `@stylexjs/stylex` 0.19.2); đi theo **đường Plain CSS** với stylesheet dựng sẵn `src/theme/husc.css` (không cần StyleX compiler trong `next build`); bọc `<Theme theme={huscTheme} mode="light">` và `InternationalizationProvider` locale `vi-VN` trong `src/theme/Providers.tsx`; theme **`husc`** (`src/theme/husc.ts`) kế thừa neutral và đổi token giấy/mực/teal/thổ hoàng với font Literata + Be Vietnam Pro. Lý do ban đầu vẫn giữ nguyên cho giai đoạn MVP; rủi ro Beta được chấp nhận có chủ đích và kiểm chứng lại bằng toàn bộ Tan ladder (xem [docs/verification-results.md](verification-results.md)).
 
 ---
 

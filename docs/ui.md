@@ -58,7 +58,7 @@ Mọi tài khoản dưới đây là dữ liệu hư cấu do `seed.ts` tạo, c
 - [ ] Bấm **Đăng xuất**: cookie phiên `httpOnly` bị xoá, quay về `/dang-nhap`.
 
 ### T14 — Trang sinh viên: Bài của tôi, xem đề và nộp bài
-- [ ] Đăng nhập bằng `sv.an@uni.test`: trang chủ `/` hiển thị bảng **Bài của tôi** gồm cột **Bài**, **Học phần**, **Hạn nộp** (câu bằng lời như *Còn 7 ngày* kèm ngày giờ `dd/MM/yyyy HH:mm`), **Trạng thái** và nút **Làm bài** (`primary` ở bài đầu tiên).
+- [ ] Đăng nhập bằng `sv.an@uni.test`: trang chủ `/` hiển thị bảng **Bài của tôi** gồm cột **Bài**, **Học phần**, **Hạn nộp** (câu bằng lời như *Còn 7 ngày* kèm ngày giờ `dd/MM/yyyy HH:mm`), **Trạng thái** và nút **Làm bài** (chỉ bài **chưa nộp đầu tiên** mang nút chính `primary`; các bài còn lại là nút phụ `secondary`).
 - [ ] Bấm **Làm bài** vào bài cá nhân `BT1`: thấy hạn nộp, bảng **Tiêu chí chấm (Rubric)** (tiêu chí, mô tả, điểm tối đa, phạm vi **Cá nhân**/**Nhóm**), ô **Bài làm** và dòng đếm **Đã viết n/200 ký tự tối thiểu**.
 - [ ] Nhập dưới 200 ký tự rồi bấm **Nộp bài**: hiện lỗi ngay dưới ô **Bài làm**, nội dung vừa gõ được giữ nguyên.
 - [ ] Nhập đủ từ 200 ký tự trở lên và bấm **Nộp bài**: hiện thông báo xanh **Đã nộp lúc …**, trạng thái chuyển sang **Đã nộp, chờ chấm** và nút đổi thành **Nộp lại**.
@@ -88,7 +88,46 @@ Mọi tài khoản dưới đây là dữ liệu hư cấu do `seed.ts` tạo, c
 - [ ] Đăng nhập bằng `admin@uni.test` hoặc `truongkhoa.cntt@uni.test` và mở **Nhật ký** (`/nhat-ky`): bảng hiển thị cột **Lúc**, **Người**, **Việc** (nhãn tiếng Việt như **Nộp bài**, **Chốt điểm**, **Tìm trong kho bài**), **Đối tượng** và nút **Xem thêm** khi còn trang kế tiếp.
 - [ ] Đăng nhập bằng `sv.an@uni.test` và mở `/kho-bai` hoặc `/nhat-ky`: thấy thông báo thân thiện **Trang này không dành cho vai trò của bạn.**.
 
-## 4. Kiểm thử E2E trình duyệt tự động (Playwright — T18)
+## 4. Hệ thiết kế giao diện hiện tại (astryx + theme HUSC)
+
+`apps/web` dùng **Meta astryx 0.7.29** làm lớp hiện thực bên trong của `src/ui`, trên nền **Next.js 16.5 + React 19.2 + TypeScript 6**:
+
+- `@astryxdesign/core` (component không StyleX runtime), `@astryxdesign/theme-neutral` (theme gốc), `@stylexjs/stylex` 0.19.2 (peer), CLI `@astryxdesign/cli` 0.7.29.
+- `apps/web/src/theme/Providers.tsx`: bọc `InternationalizationProvider` (locale `vi-VN`, chuỗi dịch lấy từ `@astryxdesign/core/locales/vi-VN.generated.js`) và `<Theme theme={huscTheme} mode="light">`.
+- `apps/web/src/theme/husc.ts` định nghĩa `huscTheme` bằng `defineTheme({ extends: neutralTheme, ... })`: giấy ấm `#F2EFE6`, mực xanh rêu `#14221F`, nhấn teal `#0E5B55`, thổ hoàng `#8F5E16`; font tiêu đề **Literata**, thân bài/nhãn **Be Vietnam Pro** (nạp qua `next/font/google` ở `src/app/layout.tsx`).
+- CSS dựng sẵn: `src/theme/husc.css` do `astryx theme build src/theme/husc.ts --out src/theme/husc.css` sinh (không cần StyleX compiler trong `next build`), nạp trước `src/app/globals.css`. Thứ tự import: `@astryxdesign/core/reset.css` → `@astryxdesign/core/astryx.css` → theme husc → `globals.css`.
+- `apps/web/src/app/globals.css` là nơi khai báo token màu/chữ của ứng dụng (giấy, mực, teal, thổ hoàng, trạng thái, focus, bo góc) và layout dùng chung; mọi màu trong CSS phải lấy từ token `:root`.
+- Hai hình nền SVG trong `apps/web/public/`: `nen-giay.svg` (giấy kẻ ô mờ, `body`) và `hoa-tiet-luu-tru.svg` (họa tiết lưu trữ trên bìa trái trang đăng nhập).
+
+### Thư viện `apps/web/src/ui`
+
+Điểm neo duy nhất `@/ui` (`apps/web/src/ui/index.ts`) xuất:
+
+| Nhóm | Thành phần | Hiện thực |
+|---|---|---|
+| Điều khiển | `Alert`, `Button`, `Field`, `Select`, `StatusBadge`, `TextArea` | Bọc `Banner`, `Button`, `Field`, `Badge` của astryx; `Button` giữ hợp đồng `variant`/`busy`/`busyLabel`/`disabled`; `Alert` giữ `role="alert"` |
+| Trang trí | `EmptyState` | Bọc `EmptyState` của astryx kèm biểu tượng lưu trữ nét mảnh |
+| Bố cục nghiệp vụ | `PageHeader`, `Card`, `Section`, `Stat` | React thuần + token CSS dùng chung |
+
+`FieldFrame` đã bỏ (thay bằng `Field` bọc astryx, nhãn/lỗi/gợi ý đi qua `Field` và `aria-describedby`).
+
+### Màn hình
+
+- **Đăng nhập** `/dang-nhap`: split-hero hai cột — bìa trái xanh đêm `#0B211E` với họa tiết lưu trữ và 3 luận điểm, bìa phải là form một ô **Email trường** + nút **Đăng nhập**. Dưới `768px` hai cột xếp dọc.
+- **Khung ứng dụng**: topbar xanh đêm có tên **TicketFlow Edu**, tên người dùng, nhãn vai trò, nút **Đăng xuất**; sidenav trái gom theo vai trò (`Bài của tôi`; `Lớp của tôi` / `Hàng chờ chấm` / `Kho bài khoá trước`; `Nhật ký`). Dưới `860px` sidenav thành hàng ngang phía trên.
+- **Trang chủ sinh viên** `/`: `PageHeader` + stats row (Tổng bài / Chưa nộp / Chờ chấm / Đã có điểm), bảng **Bài của tôi** 5 cột bọc trong thẻ, các bảng rộng cuộn ngang trong `.tableWrap` (không đẩy tràn ngang toàn trang).
+- **Trang nhóm** `/nhom/[id]`: stats row, bảng việc 4 cột (**Chưa làm**, **Đang làm**, **Chờ nhóm xem**, **Xong**), form **Thêm việc**/**Thêm minh chứng** gọn trong thẻ, bảng **Đóng góp**.
+- **Trang giảng viên** `/giang-vien`: mỗi lớp một thẻ với stats và bảng bài tập; **Hàng chờ chấm** có stats + bảng; **Chấm bài** gồm các thẻ tiêu chí và thanh **Chốt điểm**.
+- **Kho bài** `/kho-bai` và **Nhật ký** `/nhat-ky`: form tìm kiếm gọn, thẻ kết quả có badge học phần/xếp loại, bảng nhật ký có nút **Xem thêm**.
+- **Responsive** đã kiểm ở `1440`, `1024`, `768`, `390` px: `1024` thu sidenav, `768` bảng cuộn ngang trong thẻ, `390` thanh trên/sidenav xếp gọn; không có `overflow-x` toàn trang. `:focus-visible` (viền teal 2px) và `@media (prefers-reduced-motion: reduce)` vẫn có trong `globals.css` và `ui.module.css`.
+
+### Bảo trì
+
+- Sau khi sửa `apps/web/src/theme/husc.ts`, chạy lại `npx astryx theme build src/theme/husc.ts -o src/theme/husc.css` rồi xóa các file `.js`/`.d.ts` CLI sinh kèm (xem ghi chú đầu `husc.ts`).
+- `npm run test:e2e` (API) và `npm run test:browser` (web) tạo thêm bài tập/nhóm/bài nộp trong lớp `INT3110` học kỳ `2026-1` (e2e API ~30 bài mỗi lần). Trước khi demo hoặc trước khi chạy lại e2e từ trạng thái sạch, dọn các dòng test trong lớp này (giữ `BT1`/`BTL`, xóa `groups`, các row con và bài test) hoặc dùng lại DB sạch; seed không tạo nhóm nào.
+- Đã tận dụng tối đa astryx làm hệ thiết kế nền (component, token, i18n, theme) kết hợp macro design "hồ sơ học phần" (giấy ấm, mực xanh rêu, teal, thổ hoàng) thay vì tự viết lại điều khiển.
+
+## 5. Kiểm thử E2E trình duyệt tự động (Playwright — T18)
 
 Chạy toàn bộ 10 hành trình chính của sinh viên và nhóm cùng 2 bài smoke trên trình duyệt Chromium thật ở cả hai kích thước màn hình (`desktop` — Desktop Chrome và `mobile` — Pixel 7):
 
