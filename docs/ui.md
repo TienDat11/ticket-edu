@@ -53,7 +53,7 @@ Mọi tài khoản dưới đây là dữ liệu hư cấu do `seed.ts` tạo, c
 - [ ] Đăng nhập bằng `sv.an@uni.test`: thanh trên cùng hiển thị **TicketFlow Edu**, tên **Lê Văn An**, nhãn vai trò **Sinh viên** và nút **Đăng xuất**; thanh điều hướng chỉ có **Bài của tôi** (không có **Hàng chờ chấm** hay **Nhật ký**).
 - [ ] Đăng nhập bằng `gv.lan@uni.test`: tự chuyển về `/giang-vien`, thanh điều hướng có **Lớp của tôi**, **Hàng chờ chấm**, **Kho bài khoá trước**.
 - [ ] Đăng nhập bằng `admin@uni.test`: tự chuyển về `/nhat-ky`, thanh điều hướng chỉ có **Nhật ký**.
-- [ ] Thu nhỏ cửa sổ xuống dưới `640px` (hoặc chế độ Pixel 7 trong DevTools): cột điều hướng chuyển thành hàng ngang trên đầu, không có thanh cuộn ngang toàn trang.
+- [ ] Thu nhỏ cửa sổ xuống còn `860px` trở xuống (hoặc chế độ Pixel 7 trong DevTools): cột điều hướng chuyển thành hàng ngang trên đầu, không có thanh cuộn ngang toàn trang. Mốc `640px` không đổi bố cục điều hướng; nó chỉ chỉnh padding/chữ nhỏ, đưa form và bảng việc về một cột, và hiện gợi ý cuộn bảng.
 - [ ] Mở đường dẫn không tồn tại `/trang-la`: hiện trang 404 tiếng Việt **Không tìm thấy trang này.** kèm nút **Về trang chính**.
 - [ ] Bấm **Đăng xuất**: cookie phiên `httpOnly` bị xoá, quay về `/dang-nhap`.
 
@@ -113,7 +113,7 @@ Mọi tài khoản dưới đây là dữ liệu hư cấu do `seed.ts` tạo, c
 
 ### Màn hình
 
-- **Đăng nhập** `/dang-nhap`: split-hero hai cột — bìa trái xanh đêm `#0B211E` với họa tiết lưu trữ và 3 luận điểm, bìa phải là form một ô **Email trường** + nút **Đăng nhập**. Dưới `860px` (cùng ngưỡng `@media (max-width: 860px)` với sidenav) hai cột xếp dọc; đo thực tế ở 861 px còn 2 cột, 860 px và 768 px đã xếp dọc.
+- **Đăng nhập** `/dang-nhap`: split-hero hai cột — bìa trái xanh đêm `#0B211E` với họa tiết lưu trữ và 3 luận điểm, bìa phải là form một ô **Email trường** + nút **Đăng nhập**. `.authSplit` khai báo `grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr)`; theo `@media (max-width: 860px)` (cùng mốc với sidenav) nó về một cột nên hero và form xếp dọc, từ `861px` trở lên vẫn hai cột.
 - **Khung ứng dụng**: topbar xanh đêm có tên **TicketFlow Edu**, tên người dùng, nhãn vai trò, nút **Đăng xuất**; sidenav trái gom theo vai trò (`Bài của tôi`; `Lớp của tôi` / `Hàng chờ chấm` / `Kho bài khoá trước`; `Nhật ký`). Dưới `860px` sidenav thành hàng ngang phía trên. Viền ngăn giữa sidenav và nội dung nằm trên `.mainContent` (`border-left`) nên kéo hết chiều cao khung thay vì dừng ở cuối danh sách nav; dưới `860px` viền này tắt.
 - **Trang chủ sinh viên** `/`: `PageHeader` + stats row (Tổng bài / Chưa nộp / Chờ chấm / Đã có điểm), bảng **Bài của tôi** 5 cột bọc trong thẻ, các bảng rộng cuộn ngang trong `TableWrap` (`apps/web/src/ui/TableWrap.tsx`: `.tableWrap` có `role="region"`, `aria-label` tên bảng, `tabIndex=0`; cột giữ nguyên không ẩn, dưới `640px` hiện dòng **Cuộn ngang để xem thêm**).
 - **Trang nhóm** `/nhom/[id]`: stats row, bảng việc 4 cột (**Chưa làm**, **Đang làm**, **Chờ nhóm xem**, **Xong**), form **Thêm việc**/**Thêm minh chứng** gọn trong thẻ, bảng **Đóng góp**.
@@ -130,7 +130,7 @@ Mọi tài khoản dưới đây là dữ liệu hư cấu do `seed.ts` tạo, c
 ### Bằng chứng quy trình thiết kế
 
 - Đã nạp 3 skill thiết kế trước khi sửa CSS: `design-taste-frontend` (tasteskill 2.5.1), `hallmark`, `impeccable`.
-- `sloplint` (Hallmark) quét bộ file UI `apps/web/src/app/**`, `src/ui/**`, `src/components/**` (trừ `husc.css` do CLI astryx sinh): `0 FAIL, 0 REFLEX, 0 WARN` trên 41 file sau khi thêm `TableWrap.tsx` (bản trước khi sửa là 40 file, cũng sạch).
+- `sloplint` (Hallmark) quét bộ file UI `apps/web/src/app/**`, `src/ui/**`, `src/components/**` (trừ `husc.css` do CLI astryx sinh): `0 FAIL, 0 REFLEX, 0 WARN` trên 41 file sau khi thêm `TableWrap.tsx` (`_work/logs/u4-sloplint.log`).
 - Stamp Hallmark nằm ở đầu `apps/web/src/app/globals.css` và `apps/web/src/ui/ui.module.css`.
 - Các minor sau rà soát đã xử lý: bỏ token không dùng `--ink-faint` (`#8A948E`, tương phản 2.95:1 trên giấy nổi); đổi `--ochre` `#8F5E16` → `#7A4F0E` (5.65:1 trên `--ochre-wash` `#F1E4C8`); đồng bộ `--color-icon-disabled` trong `husc.ts` từ `#8A948E` → `#6B756E` rồi regenerate `husc.css` bằng CLI `@astryxdesign/cli@0.7.29`; viền shell chuyển sang `.mainContent` để kéo hết chiều cao; thêm `TableWrap` (role region + tabIndex=0 + gợi ý cuộn dưới 640px); đồng bộ ngưỡng responsive trong tài liệu; thêm ca dương tính nút **Chốt điểm** trong `apps/api/test/e2e/web-teacher.e2e-spec.ts`.
 
