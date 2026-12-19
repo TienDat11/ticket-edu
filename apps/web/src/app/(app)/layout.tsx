@@ -12,17 +12,24 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="topbar">
-        <span className="brand">TicketFlow Edu</span>
-        <div className="topbarMeta">
-          <span>{me.displayName}</span>
-          <span className="roleChip">{ROLE_LABEL[me.role]}</span>
-          <form action={logoutAction}>
-            <Button type="submit">Đăng xuất</Button>
-          </form>
+        <div className="topbarInner">
+          <Link href={navFor(me.role)[0]?.href ?? '/'} className="brand">
+            TicketFlow Edu
+          </Link>
+          <div className="topbarMeta">
+            <span className="topbarUser">{me.displayName}</span>
+            <span className="roleChip">{ROLE_LABEL[me.role]}</span>
+            <form action={logoutAction}>
+              <Button type="submit" variant="secondary">
+                Đăng xuất
+              </Button>
+            </form>
+          </div>
         </div>
       </header>
       <div className="appShell">
         <nav aria-label="Điều hướng chính" className="sidenav">
+          <p className="sidenavLabel">Học phần của bạn</p>
           <ul>
             {navFor(me.role).map((item) => (
               <li key={item.href}>

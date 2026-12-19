@@ -4,15 +4,21 @@ export default function NotFoundPage() {
   return (
     <>
       <header className="topbar">
-        <span className="brand">TicketFlow Edu</span>
+        <div className="topbarInner">
+          <Link href="/" className="brand">
+            TicketFlow Edu
+          </Link>
+        </div>
       </header>
       <main className="authMain">
-        <section className="card">
+        <section className="noticeMain">
           <h1>Không tìm thấy trang này.</h1>
           <p className="muted">Đường dẫn có thể đã đổi hoặc không tồn tại.</p>
-          <Link href="/" className="actionLink actionLinkPrimary">
-            Về trang chính
-          </Link>
+          <div className="inlineActions">
+            <Link href="/" className="actionLink actionLinkPrimary">
+              Về trang chính
+            </Link>
+          </div>
         </section>
       </main>
     </>

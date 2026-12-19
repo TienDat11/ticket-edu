@@ -1,90 +1,85 @@
-/* Token dùng chung: chữ 16px, tương phản >= 4.5:1, vùng bấm >= 44px, viền focus rõ. */
-.button {
-  min-height: 44px;
-  padding: 0 1rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
+/* Điều khiển nhập của ứng dụng: nhãn/lỗi lấy từ astryx Field, thẻ nhập vẽ bằng token. */
+.control {
+  display: block;
+  width: 100%;
+  min-height: var(--size-element-md);
+  padding: 0.5rem 0.75rem;
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-element);
+  background-color: var(--color-background-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
 }
-.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+
+.control::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.85;
 }
-.danger {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: var(--on-accent);
+
+.control:hover {
+  border-color: var(--color-text-secondary);
 }
-.button:disabled {
+
+.control:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus);
+  outline-offset: 0.125rem;
+  border-color: var(--color-accent);
+}
+
+.control[aria-invalid='true'] {
+  border-color: var(--color-border-error);
+}
+
+.control[aria-invalid='true']:focus-visible {
+  outline-color: var(--color-text-error);
+}
+
+.control:disabled {
   opacity: 0.6;
-  cursor: not-allowed;
+  cursor: default;
 }
-.button:focus-visible,
-.input:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-.field {
-  display: grid;
-  gap: 0.25rem;
-  margin-bottom: 1rem;
-}
-.label {
-  font-weight: 600;
-}
-.hint {
-  color: var(--text-muted);
-  font-size: 0.875rem;
-}
-.input {
-  min-height: 44px;
-  padding: 0 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font: inherit;
-}
-.input[aria-invalid='true'] {
-  border-color: var(--danger);
-}
-.error {
-  color: var(--danger);
-  font-size: 0.875rem;
-}
-.alert {
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  border-left: 4px solid;
-  margin-bottom: 1rem;
-}
-.alert_error {
-  border-color: var(--danger);
-  background: var(--danger-bg);
-}
-.alert_success {
-  border-color: var(--success);
-  background: var(--success-bg);
-}
-.alert_info {
-  border-color: var(--accent);
-  background: var(--info-bg);
-}
-.empty {
-  text-align: center;
-  padding: 2rem 1rem;
-  color: var(--text-muted);
-}
-.badge {
-  display: inline-block;
-  padding: 0.125rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  border: 1px solid currentColor;
-}
-textarea.input {
-  min-height: 6rem;
+
+textarea.control {
+  min-height: 6.5rem;
+  padding: 0.625rem 0.75rem;
   resize: vertical;
+}
+
+.selectWrap {
+  position: relative;
+  display: block;
+}
+
+.select {
+  padding-inline-end: 2.25rem;
+  appearance: none;
+}
+
+.selectWrap::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 0.9375rem;
+  top: 50%;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-right: 0.125rem solid var(--color-text-secondary);
+  border-bottom: 0.125rem solid var(--color-text-secondary);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .control {
+    transition-property: border-color, outline-color;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control {
+    transition-duration: 0.001ms;
+  }
 }
