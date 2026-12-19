@@ -13,7 +13,16 @@ import { ApiError } from '@/lib/api-client';
 import { ASSIGNMENT_KIND_LABEL, SUBMISSION_STATUS_LABEL, labelOf } from '@/lib/constants';
 import { formatDateTime } from '@/lib/format';
 import { authedFetch, requireRole } from '@/lib/session';
-import { Alert, Card, EmptyState, PageHeader, Stat, StatusBadge, type BadgeTone } from '@/ui';
+import {
+  Alert,
+  Card,
+  EmptyState,
+  PageHeader,
+  Stat,
+  StatusBadge,
+  TableWrap,
+  type BadgeTone,
+} from '@/ui';
 
 async function fetchLatestAssessment(submissionId: number): Promise<LatestAssessment | null> {
   try {
@@ -156,7 +165,7 @@ export default async function TeacherAssignmentSubmissionsPage({
         </Card>
       ) : (
         <Card title="Bài nộp của sinh viên">
-          <div className="tableWrap">
+          <TableWrap label="Bảng bài nộp của sinh viên">
             <table className="dataTable dataTableDense">
               <thead>
                 <tr>
@@ -208,7 +217,7 @@ export default async function TeacherAssignmentSubmissionsPage({
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableWrap>
         </Card>
       )}
     </div>

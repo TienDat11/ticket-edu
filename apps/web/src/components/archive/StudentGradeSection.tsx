@@ -1,6 +1,6 @@
 import { ArchiveConsentBox } from '@/components/archive/ArchiveConsentBox';
 import { formatPoints } from '@/lib/format';
-import { Card, Stat, StatusBadge } from '@/ui';
+import { Card, Stat, StatusBadge, TableWrap } from '@/ui';
 
 export type StudentGradeItem = {
   criterionKey: string;
@@ -65,7 +65,7 @@ export function StudentGradeSection({
           />
           <Stat label="Số tiêu chí" value={grade.items.length} />
         </div>
-        <div className="tableWrap">
+        <TableWrap label="Bảng điểm của bạn">
           <table className="dataTable">
             <thead>
               <tr>
@@ -88,7 +88,7 @@ export function StudentGradeSection({
               ))}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
         {consent !== null && (
           <ArchiveConsentBox
             assignmentId={assignmentId}

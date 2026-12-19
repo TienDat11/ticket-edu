@@ -10,7 +10,7 @@ import { ApiError } from '@/lib/api-client';
 import { ASSIGNMENT_KIND_LABEL, SUBMISSION_STATUS_LABEL, labelOf } from '@/lib/constants';
 import { dueLabel, formatDateTime, formatNumber } from '@/lib/format';
 import { authedFetch, requireUser } from '@/lib/session';
-import { Alert, Card, PageHeader, StatusBadge, type BadgeTone } from '@/ui';
+import { Alert, Card, PageHeader, StatusBadge, TableWrap, type BadgeTone } from '@/ui';
 
 type RubricCriterion = {
   key: string;
@@ -158,7 +158,7 @@ function RubricTable({ rubric }: { rubric: readonly RubricCriterion[] }) {
       title="Tiêu chí chấm (Rubric)"
       lede="Các tiêu chí giảng viên dùng để chấm bài, kèm điểm tối đa và phạm vi áp dụng."
     >
-      <div className="tableWrap">
+      <TableWrap label="Bảng tiêu chí chấm">
         <table className="dataTable">
           <thead>
             <tr>
@@ -183,7 +183,7 @@ function RubricTable({ rubric }: { rubric: readonly RubricCriterion[] }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableWrap>
     </Card>
   );
 }

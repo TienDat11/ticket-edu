@@ -4,7 +4,7 @@ import { ApiError } from '@/lib/api-client';
 import { AUDIT_ACTION_LABEL, labelOf } from '@/lib/constants';
 import { formatDateTime } from '@/lib/format';
 import { authedFetch, requireRole } from '@/lib/session';
-import { Alert, Card, EmptyState, PageHeader } from '@/ui';
+import { Alert, Card, EmptyState, PageHeader, TableWrap } from '@/ui';
 
 type AuditRow = {
   id: string;
@@ -85,7 +85,7 @@ export default async function AuditLogPage({
         </Card>
       ) : (
         <Card>
-          <div className="tableWrap">
+          <TableWrap label="Bảng nhật ký thao tác">
             <table className="dataTable">
               <thead>
                 <tr>
@@ -110,7 +110,7 @@ export default async function AuditLogPage({
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableWrap>
 
           {nextCursor !== null && (
             <div className="cardFoot">

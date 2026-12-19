@@ -64,7 +64,8 @@ export const huscTheme: DefinedTheme = {
       '--color-icon-accent': '#0E5B55',
       '--color-icon-primary': '#14221F',
       '--color-icon-secondary': '#52605A',
-      '--color-icon-disabled': '#8A948E',
+      // Cùng sắc với --color-text-disabled (bản cũ #8A948E quá nhạt trên nền giấy).
+      '--color-icon-disabled': '#6B756E',
       // Trạng thái
       '--color-error': '#A32B21',
       '--color-error-muted': '#F6E0DA',

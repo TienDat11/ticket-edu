@@ -8,4 +8,5 @@ export { Section } from '@/ui/Section';
 export { Select, type SelectOption } from '@/ui/Select';
 export { Stat } from '@/ui/Stat';
 export { StatusBadge, type BadgeTone } from '@/ui/StatusBadge';
+export { TableWrap } from '@/ui/TableWrap';
 export { TextArea } from '@/ui/TextArea';

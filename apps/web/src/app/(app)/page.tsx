@@ -4,7 +4,7 @@ import { ASSIGNMENT_KIND_LABEL, SUBMISSION_STATUS_LABEL, labelOf } from '@/lib/c
 import { dueLabel, formatDateTime, type DueTone } from '@/lib/format';
 import { homeFor } from '@/lib/nav';
 import { authedFetch, requireUser } from '@/lib/session';
-import { Card, EmptyState, PageHeader, Stat, StatusBadge, type BadgeTone } from '@/ui';
+import { Card, EmptyState, PageHeader, Stat, StatusBadge, TableWrap, type BadgeTone } from '@/ui';
 
 type MyAssignmentItem = {
   id: number;
@@ -96,7 +96,7 @@ export default async function HomePage({
         </Card>
       ) : (
         <Card>
-          <div className="tableWrap">
+          <TableWrap label="Bảng bài của tôi">
             <table className="dataTable">
               <thead>
                 <tr>
@@ -159,7 +159,7 @@ export default async function HomePage({
                 })}
               </tbody>
             </table>
-          </div>
+          </TableWrap>
           {data.nextCursor !== null && (
             <div className="cardFoot">
               <Link href={`/?cursor=${encodeURIComponent(data.nextCursor)}`} className="actionLink">

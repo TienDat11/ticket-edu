@@ -176,6 +176,25 @@ describe('trang giảng viên: lớp, hàng chờ, chấm và chốt điểm (T1
     expect(res.html).toMatch(
       /<button(?=[^>]*aria-disabled="true")[^>]*>(?:(?!<\/button>).)*<span[^>]*>Chốt điểm<\/span>/u,
     );
+
+    // Dương tính: duyệt hết mục thì nút Chốt điểm mở khoá và câu chờ đổi sang sẵn sàng chốt.
+    const detail = await as(USERS.lan, `/assessments/${assessmentId}`);
+    expect(detail.status).toBe(200);
+    const items = (detail.body as { items: { id: number; maxPoints: number }[] }).items;
+    expect(items).toHaveLength(2);
+    for (const item of items) {
+      const decided = await as(USERS.lan, `/assessment-items/${item.id}`, {
+        method: 'PATCH',
+        json: { decision: 'MANUAL', finalPoints: item.maxPoints, teacherNote: 'Đạt yêu cầu' },
+      });
+      expect(decided.status).toBe(200);
+    }
+    const ready = await page(USERS.lan, `/giang-vien/cham/${assessmentId}`);
+    expect(ready.status).toBe(200);
+    expect(ready.html).toContain('Tất cả các mục đã được duyệt, sẵn sàng chốt điểm.');
+    expect(ready.html).toMatch(
+      /<button(?![^>]*aria-disabled="true")[^>]*>(?:(?!<\/button>).)*<span[^>]*>Chốt điểm<\/span>/u,
+    );
   });
 
   it('student opening a teacher page gets the friendly forbidden message', async () => {

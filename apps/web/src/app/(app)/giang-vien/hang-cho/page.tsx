@@ -4,7 +4,7 @@ import { Forbidden } from '@/components/Forbidden';
 import { REVIEW_REASON_LABEL, labelOf } from '@/lib/constants';
 import { formatNumber } from '@/lib/format';
 import { authedFetch, requireRole } from '@/lib/session';
-import { Card, EmptyState, PageHeader, Stat, StatusBadge } from '@/ui';
+import { Card, EmptyState, PageHeader, Stat, StatusBadge, TableWrap } from '@/ui';
 
 function ReasonList({ reasons }: { reasons: readonly string[] }) {
   if (reasons.length === 0) {
@@ -59,7 +59,7 @@ export default async function TeacherReviewQueuePage() {
         </Card>
       ) : (
         <Card>
-          <div className="tableWrap">
+          <TableWrap label="Bảng hàng chờ chấm">
             <table className="dataTable">
               <thead>
                 <tr>
@@ -100,7 +100,7 @@ export default async function TeacherReviewQueuePage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableWrap>
         </Card>
       )}
     </div>

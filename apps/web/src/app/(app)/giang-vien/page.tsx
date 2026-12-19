@@ -4,7 +4,7 @@ import { Forbidden } from '@/components/Forbidden';
 import { ASSIGNMENT_KIND_LABEL, labelOf } from '@/lib/constants';
 import { dueLabel, formatDateTime, formatNumber } from '@/lib/format';
 import { authedFetch, requireRole } from '@/lib/session';
-import { PageHeader, EmptyState, Stat, StatusBadge } from '@/ui';
+import { PageHeader, EmptyState, Stat, StatusBadge, TableWrap } from '@/ui';
 
 function pickPrimaryAssignmentId(courses: readonly TaughtCourse[]): number | null {
   for (const course of courses) {
@@ -95,7 +95,7 @@ function CourseCard({
       {course.assignments.length === 0 ? (
         <EmptyState title="Lớp này chưa có bài tập nào." headingLevel={3} />
       ) : (
-        <div className="tableWrap">
+        <TableWrap label={`Bảng bài tập lớp ${course.code}`}>
           <table className="dataTable">
             <thead>
               <tr>
@@ -117,7 +117,7 @@ function CourseCard({
               ))}
             </tbody>
           </table>
-        </div>
+        </TableWrap>
       )}
     </section>
   );

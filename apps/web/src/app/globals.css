@@ -1,6 +1,7 @@
 /* Hallmark · shape: app screen · genre: editorial · theme: custom (husc archive) · posture: restrained · nav: ink banner with a hairline side rail · footer: none, the shell closes on content · hero: split login, archive instrument on ink */
 /* Hallmark · pre-emit critique: P5 H4 E5 S4 R5 V4 · weakest: E, the form panel could read as any admin tool; fixed by putting the archive instrument drawing and three workflow facts opposite it, not a second card */
-/* Import thứ tự: reset → astryx.css → theme husc → file này (layout.tsx). Mọi màu và font nằm trong :root. */
+/* Thứ tự nạp thật (layout.tsx): husc.css (generated, tự khai báo @layer) → globals.css;
+   trong file này @import reset.css + astryx.css đứng trước :root. Mọi màu và font nằm trong :root. */
 @import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
 
@@ -14,12 +15,12 @@
   --ink: #14221f;
   --ink-soft: #3d4b46;
   --ink-muted: #52605a;
-  --ink-faint: #8a948e;
   /* Màu nhấn */
   --teal: #0e5b55;
   --teal-deep: #0a433f;
   --teal-wash: #dce9e5;
-  --ochre: #8f5e16;
+  /* 5.65:1 trên nền --ochre-wash #f1e4c8 (bản cũ #8f5e16 chỉ 4.41:1). */
+  --ochre: #7a4f0e;
   --ochre-wash: #f1e4c8;
   /* Trạng thái */
   --danger: #a32b21;
@@ -255,7 +256,6 @@ hr {
 
 .sidenav {
   padding: 2rem 1.25rem 2rem 1rem;
-  border-right: 0.0625rem solid var(--paper-line);
   background-color: transparent;
   position: sticky;
   top: 0;
@@ -311,6 +311,7 @@ hr {
 .mainContent {
   min-width: 0;
   padding: 2rem 2.25rem 3.5rem;
+  border-left: 0.0625rem solid var(--paper-line);
 }
 
 .authMain {
@@ -938,6 +939,18 @@ hr {
   scrollbar-color: var(--paper-line-strong) transparent;
 }
 
+.tableWrapShell {
+  min-width: 0;
+}
+
+/* Gợi ý cuộn ngang chỉ hiện dưới 640px, khi bảng bị cắt cột ở màn hẹp. */
+.tableHint {
+  display: none;
+  margin: 0.5rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
 .dataTable {
   width: 100%;
   min-width: 42rem;
@@ -1154,6 +1167,10 @@ hr {
     border-bottom: 0.0625rem solid var(--paper-line);
   }
 
+  .mainContent {
+    border-left: 0;
+  }
+
   .sidenav ul {
     display: flex;
     flex-wrap: wrap;
@@ -1256,6 +1273,10 @@ hr {
 
   .roleChip {
     font-size: 0.75rem;
+  }
+
+  .tableHint {
+    display: block;
   }
 }
 

@@ -6,7 +6,7 @@ import {
 } from '@/app/(app)/nhom/[id]/types';
 import { CONTRIBUTION_FLAG_LABEL, labelOf } from '@/lib/constants';
 import { formatNumber } from '@/lib/format';
-import { StatusBadge } from '@/ui';
+import { StatusBadge, TableWrap } from '@/ui';
 
 function renderFlags(flags: readonly string[]): string {
   if (flags.length === 0) {
@@ -23,7 +23,7 @@ function ContributionRows({
   members: readonly GroupMember[];
 }) {
   return (
-    <div className="tableWrap">
+    <TableWrap label="Bảng đóng góp">
       <table className="dataTable">
         <thead>
           <tr>
@@ -61,7 +61,7 @@ function ContributionRows({
           ))}
         </tbody>
       </table>
-    </div>
+    </TableWrap>
   );
 }
 
